@@ -1,0 +1,6 @@
+<svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Organic powder stream falling from jar lip (332,212) into bowl center (488,386) -->
+  <path d="M328 212C356 238 416 296 472 374L502 382C450 296 382 232 344 210L328 212Z" fill="#C9A054"/>
+  <path d="M336 214C368 242 426 300 482 376L494 380C444 298 380 238 344 212L336 214Z" fill="#DFBC74" fill-opacity="0.72"/>
+  <path d="M332 216C360 248 410 308 468 380" stroke="#9B7532" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+</svg>

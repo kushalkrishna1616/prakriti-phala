@@ -1,0 +1,8 @@
+<svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Resting lid shadow -->
+  <ellipse cx="162" cy="436" rx="54" ry="8" fill="#39291F" fill-opacity="0.16"/>
+  <!-- Jar base contact shadow (shifts as jar tilts) -->
+  <ellipse cx="276" cy="432" rx="68" ry="11" fill="#39291F" fill-opacity="0.18"/>
+  <!-- Stoneware bowl deep contact shadow -->
+  <ellipse cx="490" cy="476" rx="134" ry="16" fill="#39291F" fill-opacity="0.22"/>
+</svg>

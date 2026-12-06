@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "framer-motion";
 import { Check, Eye, Heart, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
@@ -29,6 +30,7 @@ export function ProductCard({
     addToCartPreview,
     moveWishlistToCart,
     openQuickView,
+    reduceMotion,
   } = useStorePreview();
 
   const defaultVariant = getDefaultVariant(product);
@@ -161,14 +163,22 @@ export function ProductCard({
               aria-pressed={isWishlisted}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ivory-100/95 border border-ivory-300 text-brown-900 transition-transform duration-200 hover:border-gold-500 active:scale-95 cursor-pointer"
             >
-              <Heart
-                className={cn(
-                  "h-4 w-4 stroke-[1.6] transition-all duration-200",
-                  isWishlisted
-                    ? "fill-spice-600 text-spice-600 scale-110"
-                    : "text-brown-900"
-                )}
-              />
+              <motion.span
+                key={isWishlisted ? "liked" : "unliked"}
+                initial={reduceMotion ? false : { scale: 0.85 }}
+                animate={{ scale: isWishlisted ? [1, 1.25, 1] : 1 }}
+                transition={{ duration: 0.22 }}
+                className="inline-flex"
+              >
+                <Heart
+                  className={cn(
+                    "h-4 w-4 stroke-[1.6] transition-colors duration-200",
+                    isWishlisted
+                      ? "fill-spice-600 text-spice-600"
+                      : "text-brown-900"
+                  )}
+                />
+              </motion.span>
             </button>
 
             <button

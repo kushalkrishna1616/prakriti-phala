@@ -50,17 +50,17 @@
     "stillLifeNote": "Reserved for real stoneware bowl, frosted glass jar, and fresh leaf photography."
   },
   "pour": {
-    "eyebrow": "Signature Pour Scroll — Reserved Stage",
+    "eyebrow": "Signature Pour Scroll",
     "title": "The Pour Moment",
-    "subtitle": "Reserved for the Phase 3 GSAP ScrollTrigger sequence: a jar tilts as you scroll, pouring a ribbon of powder into a stoneware bowl while product details settle beside it.",
+    "subtitle": "Scroll gently to tilt the jar and release an illustrative botanical pour. Production studio photography and real product colour layers replace this prototype via the admin manifest.",
     "skip": "Skip to products",
-    "stageLabel": "Pour Scroll Stage [Phase 3 GSAP Target]",
-    "stageDetails": "Layered WebP/AVIF scene (bg, bowl-back, heap, 30-frame stream sprite, jar, lid, bowl-front) with matchMedia & reduced-motion fallback.",
+    "prototypeBadge": "Illustrative Prototype Layers",
+    "fallbackBadge": "Static Fallback Active",
+    "sceneAlt": "Layered pour scene for {product}: frosted jar tilted over a handmade stoneware bowl with resting brass lid",
     "sampleProductLabel": "Featured Pour Subject (Draft Preview)",
     "sampleProductEn": "Munaga Podi",
     "sampleProductTe": "మునగ పొడి",
-    "weightPlaceholder": "Weight [PLACEHOLDER]",
-    "pricePlaceholder": "₹[PLACEHOLDER]"
+    "viewProduct": "View Product"
   },
   "categories": {
     "eyebrow": "Shop by Category",

@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { TornPaperEdge } from "@/components/brand/Ornaments";
+import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
@@ -12,6 +14,9 @@ import { cn } from "@/lib/utils";
 export function HeroSection() {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("hero");
+  const { reduceMotion } = useStorePreview();
+
+  const easeCalm: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
   return (
     <section
@@ -19,9 +24,12 @@ export function HeroSection() {
       className="dark-surface relative overflow-hidden bg-forest-700 text-ivory-100"
     >
       {/* 6% ivory Telugu watermark spanning width */}
-      <div
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center overflow-hidden opacity-[0.06]"
+        initial={reduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 0.06 }}
+        transition={{ duration: 0.9, ease: easeCalm }}
+        className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center overflow-hidden"
       >
         <span
           lang="te"
@@ -29,12 +37,17 @@ export function HeroSection() {
         >
           ప్రకృతి ఫల
         </span>
-      </div>
+      </motion.div>
 
       <div className="relative mx-auto max-w-[1320px] px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-12 lg:py-16 xl:py-20">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Still-Life Scenography Composition: First on mobile, cols 7-12 on desktop */}
-          <div className="order-1 lg:order-2 lg:col-span-6">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.08, ease: easeCalm }}
+            className="order-1 lg:order-2 lg:col-span-6"
+          >
             <div className="relative mx-auto aspect-[4/3] sm:aspect-[5/4] lg:aspect-[4/4] max-w-[560px] rounded-[14px] border border-gold-500/40 bg-forest-800/85 p-5 sm:p-7 flex flex-col justify-between overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="placeholderDark">{t("stillLifeBadge")}</Badge>
@@ -165,10 +178,15 @@ export function HeroSection() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Copy & Actions: Second on mobile, cols 1-6 on desktop */}
-          <div className="order-2 lg:order-1 lg:col-span-6 space-y-6">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.16, ease: easeCalm }}
+            className="order-2 lg:order-1 lg:col-span-6 space-y-6"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ivory-200/85">
               {t("eyebrow")}
             </p>
@@ -218,7 +236,7 @@ export function HeroSection() {
                 <Link href="/shop/palukulu">{t("shopFlakes")}</Link>
               </Button>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Scroll Hint */}

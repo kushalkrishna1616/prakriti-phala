@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0",
+  "mode": "illustrative-prototype",
+  "note": "Development-only layered SVG prototype assets. Swap URLs with admin-uploaded WebP/AVIF photography and optional 24-30 frame stream sprite sheet without modifying PourScroll animation logic.",
+  "sceneDimensions": {
+    "width": 800,
+    "height": 540
+  },
+  "pivotPercent": {
+    "x": 41.25,
+    "y": 38.89
+  },
+  "budgetsKB": {
+    "desktop": 900,
+    "tablet": 600,
+    "mobile": 350
+  },
+  "defaultAssets": {
+    "bg": "/pour/bg.svg",
+    "shadow": "/pour/shadow.svg",
+    "bowlBack": "/pour/bowl-back.svg",
+    "heap": "/pour/heap.svg",
+    "stream": "/pour/stream.svg",
+    "jar": "/pour/jar.svg",
+    "lid": "/pour/lid.svg",
+    "bowlFront": "/pour/bowl-front.svg",
+    "particles": "/pour/particles.svg",
+    "staticStill": "/pour/static-still.svg",
+    "streamSprite": null
+  }
+}

@@ -50,8 +50,12 @@ export function SiteHeader({ products }: SiteHeaderProps) {
   React.useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
+      const pourActive = document.documentElement.dataset.pourActive === "true";
       setScrolled(y > 8);
-      if (y > 140 && y > lastScrollY.current + 6) {
+      if (pourActive) {
+        setHidden(true);
+        setMegaOpen(false);
+      } else if (y > 140 && y > lastScrollY.current + 6) {
         setHidden(true);
         setMegaOpen(false);
       } else if (y < lastScrollY.current - 6 || y < 80) {
