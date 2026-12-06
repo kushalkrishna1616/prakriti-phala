@@ -17,6 +17,7 @@ import { CartDrawer } from "@/components/overlays/CartDrawer";
 import { ChatWidget } from "@/components/overlays/ChatWidget";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { WishlistDrawer } from "@/components/overlays/WishlistDrawer";
+import { QuickViewModal } from "@/components/product/QuickViewModal";
 import { StorePreviewProvider } from "@/components/providers/StorePreviewProvider";
 import { getCatalogRepository } from "@/lib/catalog/repository";
 import { routing } from "@/lib/i18n/routing";
@@ -108,6 +109,7 @@ export default async function LocaleLayout({
             <CartDrawer />
             <WishlistDrawer products={products} />
             <SearchOverlay products={products} />
+            <QuickViewModal />
           </StorePreviewProvider>
         </NextIntlClientProvider>
       </body>

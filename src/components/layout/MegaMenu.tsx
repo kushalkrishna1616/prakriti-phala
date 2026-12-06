@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
@@ -32,13 +33,13 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
         {/* Column 1: Podulu (11 items) */}
         <div className="col-span-5">
           <div className="mb-3 flex items-baseline justify-between border-b border-gold-500/40 pb-2">
-            <a
-              href="#catalogue-preview"
+            <Link
+              href="/shop/podulu"
               onClick={onClose}
               className="font-display text-lg font-semibold text-forest-700 hover:text-spice-600"
             >
               {t("allPodulu")}
-            </a>
+            </Link>
             <span lang="te" className="te-run text-sm text-brown-700">
               పొడులు
             </span>
@@ -46,8 +47,8 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
             {podulu.map((item) => (
               <li key={item.id}>
-                <a
-                  href={`#product-${item.slug}`}
+                <Link
+                  href={`/product/${item.slug}`}
                   onClick={onClose}
                   className="group flex flex-col rounded-[8px] px-2 py-1.5 hover:bg-ivory-200/80"
                 >
@@ -63,7 +64,7 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
                   >
                     {locale === "te" ? item.name.en : item.name.te}
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -72,13 +73,13 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
         {/* Column 2: Palukulu (6 items) */}
         <div className="col-span-4">
           <div className="mb-3 flex items-baseline justify-between border-b border-gold-500/40 pb-2">
-            <a
-              href="#catalogue-preview"
+            <Link
+              href="/shop/palukulu"
               onClick={onClose}
               className="font-display text-lg font-semibold text-forest-700 hover:text-spice-600"
             >
               {t("allPalukulu")}
-            </a>
+            </Link>
             <span lang="te" className="te-run text-sm text-brown-700">
               పలుకులు
             </span>
@@ -86,8 +87,8 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
           <ul className="space-y-1.5">
             {palukulu.map((item) => (
               <li key={item.id}>
-                <a
-                  href={`#product-${item.slug}`}
+                <Link
+                  href={`/product/${item.slug}`}
                   onClick={onClose}
                   className="group flex flex-col rounded-[8px] px-2 py-1.5 hover:bg-ivory-200/80"
                 >
@@ -106,7 +107,7 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
                       ? item.name.en
                       : item.name.te ?? "[Telugu spelling to confirm]"}
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -116,24 +117,30 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
         <div className="col-span-3 flex flex-col justify-between rounded-[14px] border border-dashed border-gold-500/70 bg-ivory-200/75 p-5">
           <div>
             <Badge variant="placeholder">{t("featuredInMenu")}</Badge>
-            <p className="mt-3 font-display text-lg font-semibold text-brown-900">
-              Munaga Podi
-            </p>
-            <p lang="te" className="te-display text-base text-forest-700">
-              మునగ పొడి
-            </p>
+            <Link
+              href="/product/munaga-podi"
+              onClick={onClose}
+              className="mt-3 block hover:text-spice-600"
+            >
+              <p className="font-display text-lg font-semibold text-brown-900">
+                Munaga Podi
+              </p>
+              <p lang="te" className="te-display text-base text-forest-700">
+                మునగ పొడి
+              </p>
+            </Link>
             <p className="mt-2 text-xs leading-relaxed text-brown-700">
               {t("featuredMenuCaption")}
             </p>
           </div>
-          <a
-            href="#catalogue-preview"
+          <Link
+            href="/shop"
             onClick={onClose}
             className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-forest-700 hover:text-spice-600"
           >
-            <span>{t("shop")}</span>
+            <span>{t("allProducts")}</span>
             <ArrowRight className="h-3.5 w-3.5 stroke-[1.75]" />
-          </a>
+          </Link>
         </div>
       </div>
     </div>

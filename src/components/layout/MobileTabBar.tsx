@@ -4,6 +4,7 @@ import * as React from "react";
 import { Grid2X2, Heart, Home, Search, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,11 +13,10 @@ import { cn } from "@/lib/utils";
  */
 export function MobileTabBar() {
   const t = useTranslations("mobileTab");
-  const { cartCount, wishlistCount, setCartOpen, setWishlistOpen, setSearchOpen } =
-    useStorePreview();
+  const pathname = usePathname();
+  const { cartCount, wishlistCount, setSearchOpen } = useStorePreview();
 
   const [hidden, setHidden] = React.useState(false);
-  const [active, setActive] = React.useState<"home" | "shop">("home");
   const lastY = React.useRef(0);
 
   React.useEffect(() => {
@@ -34,6 +34,11 @@ export function MobileTabBar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const isHome = pathname === "/";
+  const isShop = pathname.startsWith("/shop") || pathname.startsWith("/product");
+  const isWishlist = pathname === "/wishlist";
+  const isCart = pathname === "/cart";
+
   return (
     <nav
       aria-label="Mobile bottom navigation"
@@ -44,35 +49,33 @@ export function MobileTabBar() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="grid h-14 grid-cols-5 items-center">
-        <a
-          href="#top"
-          onClick={() => setActive("home")}
+        <Link
+          href="/"
           className={cn(
             "relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
-            active === "home" ? "text-forest-700" : "text-brown-700"
+            isHome ? "text-forest-700" : "text-brown-700"
           )}
         >
           <Home className="h-[18px] w-[18px] stroke-[1.5]" />
           <span>{t("home")}</span>
-          {active === "home" && (
+          {isHome && (
             <span className="absolute bottom-1 h-0.5 w-6 rounded-full bg-gold-500" />
           )}
-        </a>
+        </Link>
 
-        <a
-          href="#catalogue-preview"
-          onClick={() => setActive("shop")}
+        <Link
+          href="/shop"
           className={cn(
             "relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
-            active === "shop" ? "text-forest-700" : "text-brown-700"
+            isShop ? "text-forest-700" : "text-brown-700"
           )}
         >
           <Grid2X2 className="h-[18px] w-[18px] stroke-[1.5]" />
           <span>{t("shop")}</span>
-          {active === "shop" && (
+          {isShop && (
             <span className="absolute bottom-1 h-0.5 w-6 rounded-full bg-gold-500" />
           )}
-        </a>
+        </Link>
 
         <button
           type="button"
@@ -83,33 +86,43 @@ export function MobileTabBar() {
           <span>{t("search")}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setWishlistOpen(true)}
-          className="relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-brown-700 cursor-pointer"
+        <Link
+          href="/wishlist"
+          className={cn(
+            "relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
+            isWishlist ? "text-forest-700" : "text-brown-700"
+          )}
         >
           <Heart className="h-[18px] w-[18px] stroke-[1.5]" />
           <span>{t("wishlist")}</span>
           {wishlistCount > 0 && (
-            <span className="absolute right-3 top-1.5 h-4 min-w-4 rounded-full bg-forest-700 px-1 text-[10px] leading-4 text-ivory-100">
+            <span className="absolute right-3 top-1.5 h-4 min-w-4 rounded-full bg-forest-700 px-1 text-center text-[10px] leading-4 text-ivory-100">
               {wishlistCount}
             </span>
           )}
-        </button>
+          {isWishlist && (
+            <span className="absolute bottom-1 h-0.5 w-6 rounded-full bg-gold-500" />
+          )}
+        </Link>
 
-        <button
-          type="button"
-          onClick={() => setCartOpen(true)}
-          className="relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-brown-700 cursor-pointer"
+        <Link
+          href="/cart"
+          className={cn(
+            "relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
+            isCart ? "text-forest-700" : "text-brown-700"
+          )}
         >
           <ShoppingBag className="h-[18px] w-[18px] stroke-[1.5]" />
           <span>{t("cart")}</span>
           {cartCount > 0 && (
-            <span className="absolute right-3 top-1.5 h-4 min-w-4 rounded-full bg-spice-600 px-1 text-[10px] leading-4 text-ivory-100">
+            <span className="absolute right-3 top-1.5 h-4 min-w-4 rounded-full bg-spice-600 px-1 text-center text-[10px] leading-4 text-ivory-100">
               {cartCount}
             </span>
           )}
-        </button>
+          {isCart && (
+            <span className="absolute bottom-1 h-0.5 w-6 rounded-full bg-gold-500" />
+          )}
+        </Link>
       </div>
     </nav>
   );

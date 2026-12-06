@@ -19,6 +19,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
@@ -112,23 +113,23 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             <Menu className="h-5 w-5 stroke-[1.5]" />
           </button>
 
-          <a
-            href="#top"
+          <Link
+            href="/"
             className="hidden md:inline-flex items-center rounded-md py-1"
             aria-label="Prakriti Phala Home"
           >
             <PrakritiLogo tone="forestOnIvory" />
-          </a>
+          </Link>
         </div>
 
         {/* Mobile Centered Logo */}
-        <a
-          href="#top"
+        <Link
+          href="/"
           className="md:hidden inline-flex items-center"
           aria-label="Prakriti Phala Home"
         >
           <PrakritiLogo tone="forestOnIvory" compact showSeal={false} />
-        </a>
+        </Link>
 
         {/* Desktop Centre Nav (>=1024px) */}
         <nav
@@ -148,37 +149,36 @@ export function SiteHeader({ products }: SiteHeaderProps) {
               {t("shop")}
             </button>
           </div>
-          <a
-            href="#categories"
+          <Link
+            href="/shop/podulu"
             onClick={() => setMegaOpen(false)}
             className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
           >
             {t("podulu")}
-          </a>
-          <a
-            href="#categories"
+          </Link>
+          <Link
+            href="/shop/palukulu"
             onClick={() => setMegaOpen(false)}
             className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
           >
             {t("palukulu")}
-          </a>
-          <a
-            href="#our-story"
+          </Link>
+          <Link
+            href="/#our-story"
             className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
           >
             {t("ourStory")}
-          </a>
-          <a
-            href="#faq"
+          </Link>
+          <Link
+            href="/#faq"
             className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
           >
             {t("faq")}
-          </a>
+          </Link>
         </nav>
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Search button (desktop + tablet) */}
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -188,12 +188,10 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             <Search className="h-[18px] w-[18px] stroke-[1.5]" />
           </button>
 
-          {/* Language Toggle (desktop) */}
           <div className="hidden lg:block">
             <LanguageToggle />
           </div>
 
-          {/* Wishlist (desktop) */}
           <button
             type="button"
             onClick={() => setWishlistOpen(true)}
@@ -208,7 +206,6 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             )}
           </button>
 
-          {/* Account (desktop — shows Phase 2 preview toast) */}
           <button
             type="button"
             onClick={() => showToast(tNotice("accountToast"))}
@@ -218,7 +215,6 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             <User className="h-[18px] w-[18px] stroke-[1.5]" />
           </button>
 
-          {/* Cart button (always accessible) */}
           <button
             type="button"
             onClick={() => setCartOpen(true)}
@@ -233,7 +229,6 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             )}
           </button>
 
-          {/* Tablet Hamburger (640-1023px) */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -276,45 +271,56 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             <span>{t("searchPlaceholder")}</span>
           </button>
 
-          <nav className="mt-6 flex flex-col divide-y divide-ivory-300">
-            <a
-              href="#categories"
+          <nav className="mt-6 flex flex-col divide-y divide-ivory-300 overflow-y-auto">
+            <Link
+              href="/shop"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("allProducts")}
+            </Link>
+            <Link
+              href="/shop/podulu"
               onClick={() => setMobileMenuOpen(false)}
               className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
             >
               {t("allPodulu")}
-            </a>
-            <a
-              href="#categories"
+            </Link>
+            <Link
+              href="/shop/palukulu"
               onClick={() => setMobileMenuOpen(false)}
               className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
             >
               {t("allPalukulu")}
-            </a>
-            <a
-              href="#our-story"
+            </Link>
+            <Link
+              href="/wishlist"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("wishlist")} ({wishlistCount})
+            </Link>
+            <Link
+              href="/cart"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("cart")} ({cartCount})
+            </Link>
+            <Link
+              href="/#our-story"
               onClick={() => setMobileMenuOpen(false)}
               className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
             >
               {t("ourStory")}
-            </a>
-            <a
-              href="#faq"
+            </Link>
+            <Link
+              href="/#faq"
               onClick={() => setMobileMenuOpen(false)}
               className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
             >
               {t("faq")}
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setWishlistOpen(true);
-              }}
-              className="py-3.5 text-left font-display text-lg font-medium text-brown-900 hover:text-spice-600 cursor-pointer"
-            >
-              {t("wishlist")} ({wishlistCount})
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => {

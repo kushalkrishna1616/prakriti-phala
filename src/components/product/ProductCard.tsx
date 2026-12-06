@@ -1,16 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { Check, Heart, Plus, Sparkles } from "lucide-react";
+import { Check, Eye, Heart, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
+import { PriceDisplay } from "@/components/product/PriceDisplay";
+import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { Badge } from "@/components/ui/badge";
+import { getDefaultVariant, getVariantById } from "@/lib/catalog/pricing";
+import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
-import { cn, formatPaiseToINR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
   product: ProductRecord;
-  variant?: "grid" | "compact";
+  variant?: "grid" | "compact" | "wishlist";
 }
 
 export function ProductCard({
@@ -23,14 +27,18 @@ export function ProductCard({
     wishlistIds,
     toggleWishlistPreview,
     addToCartPreview,
+    moveWishlistToCart,
+    openQuickView,
   } = useStorePreview();
 
+  const defaultVariant = getDefaultVariant(product);
+  const [selectedVariantId, setSelectedVariantId] = React.useState(
+    defaultVariant?.id ?? ""
+  );
   const [justAdded, setJustAdded] = React.useState(false);
 
+  const activeVariant = getVariantById(product, selectedVariantId);
   const isWishlisted = wishlistIds.includes(product.id);
-  const defaultVariant =
-    product.variants.find((v) => v.isDefault) ?? product.variants[0] ?? null;
-  const formattedPrice = formatPaiseToINR(defaultVariant?.pricePaise);
 
   const primaryName =
     locale === "te" && product.name.te ? product.name.te : product.name.en;
@@ -42,10 +50,10 @@ export function ProductCard({
   const categoryLabel =
     product.categorySlug === "podulu"
       ? locale === "te"
-        ? "పొడులు · Podulu"
+        ? "పొడులు"
         : "Podulu"
       : locale === "te"
-        ? "పలుకులు · Palukulu"
+        ? "పలుకులు"
         : "Palukulu";
 
   const handleWishlist = (e: React.MouseEvent) => {
@@ -54,17 +62,26 @@ export function ProductCard({
     toggleWishlistPreview(
       product.id,
       isWishlisted
-        ? `${product.name.en} removed from saved preview`
-        : `${product.name.en} saved to preview wishlist`
+        ? `${product.name.en} removed from wishlist`
+        : `${product.name.en} saved to wishlist`
     );
   };
 
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  const handleQuickView = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    openQuickView(product);
+  };
+
+  const handleAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!activeVariant) return;
     addToCartPreview(
       product,
-      `${product.name.en} added to preview bag`
+      `${product.name.en} (${activeVariant.label}) added to preview bag`,
+      activeVariant.id,
+      1
     );
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
@@ -74,51 +91,29 @@ export function ProductCard({
     <article
       id={`product-${product.slug}`}
       className={cn(
-        "group relative flex flex-col rounded-[14px] border border-ivory-300 bg-ivory-100 p-3 transition-all duration-200 hover:border-gold-500 hover:shadow-lift",
+        "group relative flex flex-col rounded-[14px] border border-ivory-300 bg-ivory-100 p-2.5 sm:p-3 transition-all duration-200 hover:border-gold-500 hover:shadow-lift",
         "focus-within:border-gold-500"
       )}
     >
       {/* 4:5 Image / Photography Placeholder Container */}
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[10px] bg-ivory-200 border border-ivory-300/80">
-        {/* Subtle contact shadow tint */}
+        {/* Soft contact shadow tint */}
         <div
           className="absolute inset-x-6 bottom-5 h-3 rounded-full bg-brown-900/10 blur-[3px]"
           aria-hidden="true"
         />
 
-        {/* Architectural Real-Photo Placeholder Tile (Spec 1.5 & 8.2: no AI powder images) */}
-        <div className="flex h-full w-full flex-col items-center justify-between p-3.5 text-center transition-transform duration-300 group-hover:scale-[1.03]">
-          <div className="flex w-full items-start justify-between gap-2">
-            <Badge variant="placeholder">{t("draftBadge")}</Badge>
-
-            <button
-              type="button"
-              onClick={handleWishlist}
-              aria-label={
-                isWishlisted
-                  ? t("wishlistRemove", { name: product.name.en })
-                  : t("wishlistAdd", { name: product.name.en })
-              }
-              aria-pressed={isWishlisted}
-              className="inline-flex h-11 w-11 -mt-1.5 -mr-1.5 items-center justify-center rounded-full bg-ivory-100/90 border border-ivory-300 text-brown-900 transition-transform duration-200 hover:border-gold-500 active:scale-95 cursor-pointer"
-            >
-              <Heart
-                className={cn(
-                  "h-4 w-4 stroke-[1.6] transition-all duration-200",
-                  isWishlisted
-                    ? "fill-spice-600 text-spice-600 scale-110"
-                    : "text-brown-900"
-                )}
-              />
-            </button>
-          </div>
-
-          {/* Minimal botanical bowl-and-leaf silhouette mark */}
-          <div className="flex flex-col items-center gap-2 px-2">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-gold-500/70 bg-ivory-100/80">
+        {/* Clickable Image Area linking to Product Detail Page */}
+        <Link
+          href={`/product/${product.slug}`}
+          aria-label={product.name.en}
+          className="flex h-full w-full flex-col items-center justify-center p-3 text-center transition-transform duration-300 group-hover:scale-[1.03]"
+        >
+          <div className="flex flex-col items-center gap-2 px-1">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-dashed border-gold-500/70 bg-ivory-100/85">
               <svg
-                width="26"
-                height="26"
+                width="24"
+                height="24"
                 viewBox="0 0 32 32"
                 fill="none"
                 aria-hidden="true"
@@ -138,20 +133,141 @@ export function ProductCard({
             </div>
             <span
               lang="te"
-              className="te-display text-[17px] font-semibold text-forest-700 leading-snug"
+              className="te-display text-[15px] sm:text-[17px] font-semibold text-forest-700 leading-snug"
             >
               {product.name.te ?? "—"}
             </span>
-            <span className="text-[11px] uppercase tracking-[0.12em] text-gold-ink">
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-gold-ink">
               {t("photoPending")}
             </span>
           </div>
+        </Link>
 
-          {/* Desktop hover/focus quick-add reveal; always visible on mobile */}
-          <div className="w-full pt-1 md:opacity-0 md:translate-y-2 md:transition-all md:duration-200 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:group-focus-within:opacity-100 md:group-focus-within:translate-y-0">
+        {/* Top Bar: Draft Badge & Wishlist + Quick View Buttons */}
+        <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-1">
+          <Badge variant="placeholder" className="pointer-events-auto">
+            {t("draftBadge")}
+          </Badge>
+
+          <div className="pointer-events-auto flex flex-col gap-1">
             <button
               type="button"
-              onClick={handleQuickAdd}
+              onClick={handleWishlist}
+              aria-label={
+                isWishlisted
+                  ? t("wishlistRemove", { name: product.name.en })
+                  : t("wishlistAdd", { name: product.name.en })
+              }
+              aria-pressed={isWishlisted}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ivory-100/95 border border-ivory-300 text-brown-900 transition-transform duration-200 hover:border-gold-500 active:scale-95 cursor-pointer"
+            >
+              <Heart
+                className={cn(
+                  "h-4 w-4 stroke-[1.6] transition-all duration-200",
+                  isWishlisted
+                    ? "fill-spice-600 text-spice-600 scale-110"
+                    : "text-brown-900"
+                )}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleQuickView}
+              aria-label={t("quickViewLabel", { name: product.name.en })}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ivory-100/95 border border-ivory-300 text-brown-900 transition-colors hover:border-gold-500 hover:text-forest-700 cursor-pointer"
+            >
+              <Eye className="h-4 w-4 stroke-[1.5]" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Product Metadata & Interactive Controls */}
+      <div className="mt-3 flex flex-1 flex-col justify-between gap-2.5 px-0.5 pb-0.5">
+        <div>
+          <Link
+            href={`/product/${product.slug}`}
+            className="block group-hover:text-spice-600 transition-colors"
+          >
+            <h3
+              lang={locale === "te" && product.name.te ? "te" : "en"}
+              className={cn(
+                "font-semibold text-brown-900 leading-snug group-hover:text-spice-600 transition-colors",
+                locale === "te" && product.name.te
+                  ? "te-display text-[16px] sm:text-[18px]"
+                  : "font-display text-[15px] sm:text-[17px]"
+              )}
+            >
+              {primaryName}
+            </h3>
+          </Link>
+          <p
+            lang={locale === "te" ? "en" : "te"}
+            className={cn(
+              "mt-0.5 text-xs sm:text-sm leading-snug",
+              product.name.te === null
+                ? "text-gold-ink text-[11px] italic"
+                : locale === "te"
+                  ? "text-brown-700 font-sans"
+                  : "te-run text-brown-700"
+            )}
+          >
+            {secondaryName}
+          </p>
+        </div>
+
+        <div className="space-y-2.5 pt-2 border-t border-ivory-300/80">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-forest-700">
+              {categoryLabel}
+            </span>
+            <PriceDisplay
+              amountPaise={activeVariant?.pricePaise}
+              demoLabel={t("demoPriceLabel")}
+              size="sm"
+            />
+          </div>
+
+          {variant === "grid" && (
+            <WeightSelector
+              variants={product.variants}
+              selectedId={activeVariant?.id ?? ""}
+              onChange={setSelectedVariantId}
+              compact
+              ariaLabel={`${product.name.en} pack weight`}
+            />
+          )}
+
+          {variant === "wishlist" ? (
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  moveWishlistToCart(
+                    product,
+                    `${product.name.en} moved to preview bag`
+                  );
+                }}
+                className="flex-1 min-h-[44px] rounded-full bg-spice-600 px-3 text-xs font-semibold text-ivory-100 hover:bg-spice-700 cursor-pointer"
+              >
+                {t("moveToCart")}
+              </button>
+              <button
+                type="button"
+                onClick={handleWishlist}
+                aria-label={t("wishlistRemove", { name: product.name.en })}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ivory-300 text-brown-700 hover:border-spice-600 hover:text-spice-600 cursor-pointer"
+              >
+                <Trash2 className="h-4 w-4 stroke-[1.5]" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAdd}
               className={cn(
                 "w-full min-h-[44px] rounded-full px-3 text-xs font-semibold tracking-wide transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5",
                 justAdded
@@ -167,60 +283,10 @@ export function ProductCard({
               ) : (
                 <>
                   <Plus className="h-3.5 w-3.5 stroke-[2]" />
-                  <span>{t("quickAdd")}</span>
+                  <span>{t("addToCart")}</span>
                 </>
               )}
             </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Product Typography & Draft Meta */}
-      <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2 px-1 pb-1">
-        <div>
-          <h3
-            lang={locale === "te" && product.name.te ? "te" : "en"}
-            className={cn(
-              "font-semibold text-brown-900 leading-snug",
-              locale === "te" && product.name.te
-                ? "te-display text-[18px]"
-                : "font-display text-[17px]"
-            )}
-          >
-            {primaryName}
-          </h3>
-          <p
-            lang={locale === "te" ? "en" : "te"}
-            className={cn(
-              "mt-0.5 text-sm leading-snug",
-              product.name.te === null
-                ? "text-gold-ink text-xs italic"
-                : locale === "te"
-                  ? "text-brown-700 font-sans"
-                  : "te-run text-brown-700"
-            )}
-          >
-            {secondaryName}
-          </p>
-        </div>
-
-        <div className="pt-1 border-t border-ivory-300/80 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-            <span className="uppercase tracking-[0.12em] font-semibold text-forest-700">
-              {categoryLabel}
-            </span>
-            <span className="font-medium text-brown-900">
-              {formattedPrice ? `From ${formattedPrice}` : t("priceNotSet")}
-            </span>
-          </div>
-
-          {variant === "grid" && (
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-ivory-300 bg-ivory-200/70 px-2.5 py-1 text-[11px] text-brown-700">
-                <Sparkles className="h-3 w-3 text-gold-ink stroke-[1.5]" aria-hidden="true" />
-                {t("weightPlaceholder")}
-              </span>
-            </div>
           )}
         </div>
       </div>

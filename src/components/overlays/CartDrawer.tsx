@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
+import { PriceDisplay } from "@/components/product/PriceDisplay";
+import { QuantityStepper } from "@/components/product/QuantityStepper";
+import { WeightSelector } from "@/components/product/WeightSelector";
+import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,16 +14,18 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { Link } from "@/lib/i18n/navigation";
 
 export function CartDrawer() {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("cartDrawer");
   const {
     cartItems,
+    demoSubtotalPaise,
     isCartOpen,
     setCartOpen,
     updateCartQuantity,
+    updateCartVariant,
     removeFromCartPreview,
   } = useStorePreview();
 
@@ -48,69 +53,95 @@ export function CartDrawer() {
               <p className="mt-1.5 max-w-[26ch] text-sm text-brown-700">
                 {t("emptyBody")}
               </p>
+              <Button
+                asChild
+                variant="secondary"
+                className="mt-6"
+                onClick={() => setCartOpen(false)}
+              >
+                <Link href="/shop">{t("browseCatalogue")}</Link>
+              </Button>
             </div>
           ) : (
             <ul className="divide-y divide-ivory-300">
-              {cartItems.map(({ product, quantity }) => (
-                <li key={product.id} className="flex items-start gap-4 py-4">
-                  <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-gold-500/70 bg-ivory-200 text-center text-[10px] font-semibold uppercase tracking-wider text-gold-ink">
-                    Draft
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-display text-sm font-semibold text-brown-900">
-                          {locale === "te" && product.name.te
-                            ? product.name.te
-                            : product.name.en}
-                        </p>
-                        <p className="text-xs text-brown-700">
-                          {locale === "te"
-                            ? product.name.en
-                            : product.name.te ?? "[Telugu spelling to confirm]"}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeFromCartPreview(product.id)}
-                        aria-label={`${t("remove")} ${product.name.en}`}
-                        className="inline-flex h-11 w-11 -mt-2 -mr-2 items-center justify-center rounded-full text-brown-700 hover:bg-ivory-200 hover:text-spice-600 cursor-pointer"
-                      >
-                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
-                      </button>
-                    </div>
+              {cartItems.map(
+                ({ product, variant, quantity, lineDemoTotalPaise }) => (
+                  <li
+                    key={`${product.id}-${variant.id}`}
+                    className="flex items-start gap-3.5 py-4"
+                  >
+                    <Link
+                      href={`/product/${product.slug}`}
+                      onClick={() => setCartOpen(false)}
+                      className="flex h-20 w-16 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-gold-500/70 bg-ivory-200 text-center text-[10px] font-semibold uppercase tracking-wider text-gold-ink"
+                    >
+                      Draft
+                    </Link>
 
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center rounded-full border border-ivory-300 bg-ivory-200/70">
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          href={`/product/${product.slug}`}
+                          onClick={() => setCartOpen(false)}
+                          className="min-w-0"
+                        >
+                          <p className="font-display text-sm font-semibold text-brown-900 truncate hover:text-spice-600">
+                            {locale === "te" && product.name.te
+                              ? product.name.te
+                              : product.name.en}
+                          </p>
+                          <p className="text-xs text-brown-700 truncate">
+                            {locale === "te"
+                              ? product.name.en
+                              : product.name.te ??
+                                "[Telugu spelling to confirm]"}
+                          </p>
+                        </Link>
                         <button
                           type="button"
-                          onClick={() => updateCartQuantity(product.id, -1)}
-                          aria-label={`Decrease quantity for ${product.name.en}`}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+                          onClick={() =>
+                            removeFromCartPreview(product.id, variant.id)
+                          }
+                          aria-label={`${t("remove")} ${product.name.en}`}
+                          className="inline-flex h-11 w-11 -mt-2 -mr-2 items-center justify-center rounded-full text-brown-700 hover:bg-ivory-200 hover:text-spice-600 cursor-pointer"
                         >
-                          <Minus className="h-3.5 w-3.5 stroke-[1.75]" />
-                        </button>
-                        <span
-                          aria-live="polite"
-                          className="w-7 text-center text-sm font-semibold text-brown-900"
-                        >
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => updateCartQuantity(product.id, 1)}
-                          aria-label={`Increase quantity for ${product.name.en}`}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
-                        >
-                          <Plus className="h-3.5 w-3.5 stroke-[1.75]" />
+                          <Trash2 className="h-4 w-4 stroke-[1.5]" />
                         </button>
                       </div>
 
-                      <Badge variant="placeholder">₹[PLACEHOLDER]</Badge>
+                      <WeightSelector
+                        variants={product.variants}
+                        selectedId={variant.id}
+                        onChange={(newVarId) =>
+                          updateCartVariant(product.id, variant.id, newVarId)
+                        }
+                        compact
+                        ariaLabel={`Weight for ${product.name.en}`}
+                      />
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <QuantityStepper
+                          value={quantity}
+                          compact
+                          label={product.name.en}
+                          onChange={(nextQty) =>
+                            updateCartQuantity(
+                              product.id,
+                              variant.id,
+                              nextQty - quantity
+                            )
+                          }
+                        />
+
+                        <PriceDisplay
+                          amountPaise={lineDemoTotalPaise}
+                          size="sm"
+                        />
+                      </div>
                     </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                )
+              )}
             </ul>
           )}
         </div>
@@ -121,11 +152,24 @@ export function CartDrawer() {
           </p>
           <div className="flex items-center justify-between text-sm font-semibold text-brown-900">
             <span>{t("subtotal")}</span>
-            <span>₹[PLACEHOLDER]</span>
+            <PriceDisplay amountPaise={demoSubtotalPaise} size="md" />
           </div>
-          <Button variant="primary" disabled className="w-full">
-            {t("checkoutDisabled")}
-          </Button>
+          <div className="flex flex-col gap-2">
+            <Button
+              asChild
+              variant="secondary"
+              className="w-full"
+              onClick={() => setCartOpen(false)}
+            >
+              <Link href="/cart">
+                <span>{t("viewFullCart")}</span>
+                <ArrowRight className="h-4 w-4 stroke-[1.5]" />
+              </Link>
+            </Button>
+            <Button variant="primary" disabled className="w-full">
+              {t("checkoutDisabled")}
+            </Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

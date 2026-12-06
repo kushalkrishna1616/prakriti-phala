@@ -1,23 +1,31 @@
 "use client";
 
 import * as React from "react";
-import { Heart, Trash2 } from "lucide-react";
+import { ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
+import { PriceDisplay } from "@/components/product/PriceDisplay";
+import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { getStartingDemoPricePaise } from "@/lib/catalog/pricing";
+import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
 
 export function WishlistDrawer({ products }: { products: ProductRecord[] }) {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("wishlistDrawer");
-  const { wishlistIds, isWishlistOpen, setWishlistOpen, toggleWishlistPreview } =
-    useStorePreview();
+  const {
+    wishlistIds,
+    isWishlistOpen,
+    setWishlistOpen,
+    toggleWishlistPreview,
+    moveWishlistToCart,
+  } = useStorePreview();
 
   const savedProducts = products.filter((p) => wishlistIds.includes(p.id));
 
@@ -49,46 +57,77 @@ export function WishlistDrawer({ products }: { products: ProductRecord[] }) {
           ) : (
             <ul className="divide-y divide-ivory-300">
               {savedProducts.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 py-4"
-                >
-                  <a
-                    href={`#product-${item.slug}`}
-                    onClick={() => setWishlistOpen(false)}
-                    className="min-w-0 flex-1"
-                  >
-                    <p className="font-display text-sm font-semibold text-brown-900 truncate">
-                      {locale === "te" && item.name.te
-                        ? item.name.te
-                        : item.name.en}
-                    </p>
-                    <p className="text-xs text-brown-700 truncate">
-                      {locale === "te"
-                        ? item.name.en
-                        : item.name.te ?? "[Telugu spelling to confirm]"}
-                    </p>
-                    <div className="mt-1.5">
-                      <Badge variant="placeholder">₹[PLACEHOLDER]</Badge>
-                    </div>
-                  </a>
+                <li key={item.id} className="py-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      href={`/product/${item.slug}`}
+                      onClick={() => setWishlistOpen(false)}
+                      className="min-w-0 flex-1"
+                    >
+                      <p className="font-display text-sm font-semibold text-brown-900 truncate hover:text-spice-600">
+                        {locale === "te" && item.name.te
+                          ? item.name.te
+                          : item.name.en}
+                      </p>
+                      <p className="text-xs text-brown-700 truncate">
+                        {locale === "te"
+                          ? item.name.en
+                          : item.name.te ?? "[Telugu spelling to confirm]"}
+                      </p>
+                      <div className="mt-1.5">
+                        <PriceDisplay
+                          amountPaise={getStartingDemoPricePaise(item)}
+                          prefix="From"
+                          size="sm"
+                        />
+                      </div>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleWishlistPreview(
+                          item.id,
+                          `${item.name.en} removed from wishlist`
+                        )
+                      }
+                      aria-label={`Remove ${item.name.en}`}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-700 hover:bg-ivory-200 hover:text-spice-600 cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4 stroke-[1.5]" />
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() =>
-                      toggleWishlistPreview(
-                        item.id,
-                        `${item.name.en} removed from saved preview`
+                      moveWishlistToCart(
+                        item,
+                        `${item.name.en} moved to preview bag`
                       )
                     }
-                    aria-label={`Remove ${item.name.en}`}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-700 hover:bg-ivory-200 hover:text-spice-600 cursor-pointer"
+                    className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full bg-spice-600 px-4 text-xs font-semibold text-ivory-100 hover:bg-spice-700 cursor-pointer"
                   >
-                    <Trash2 className="h-4 w-4 stroke-[1.5]" />
+                    <ShoppingBag className="h-3.5 w-3.5 stroke-[1.75]" />
+                    <span>{t("moveToCart")}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
+        </div>
+
+        <div className="border-t border-ivory-300 bg-ivory-200/60 px-6 py-4">
+          <Button
+            asChild
+            variant="secondary"
+            className="w-full"
+            onClick={() => setWishlistOpen(false)}
+          >
+            <Link href="/wishlist">
+              <span>{t("viewFullWishlist")}</span>
+              <ArrowRight className="h-4 w-4 stroke-[1.5]" />
+            </Link>
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

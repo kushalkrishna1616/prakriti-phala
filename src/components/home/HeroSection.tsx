@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { TornPaperEdge } from "@/components/brand/Ornaments";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export function HeroSection() {
@@ -207,14 +208,14 @@ export function HeroSection() {
             {/* Primary CTAs: Shop Powders & Shop Flakes */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 pt-2">
               <Button asChild variant="primary" className="w-full sm:w-auto">
-                <a href="#catalogue-preview">{t("shopPowders")}</a>
+                <Link href="/shop/podulu">{t("shopPowders")}</Link>
               </Button>
               <Button
                 asChild
                 variant="secondaryLight"
                 className="w-full sm:w-auto"
               >
-                <a href="#categories">{t("shopFlakes")}</a>
+                <Link href="/shop/palukulu">{t("shopFlakes")}</Link>
               </Button>
             </div>
           </div>

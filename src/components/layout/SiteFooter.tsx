@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { PrakritiLogo } from "@/components/brand/PrakritiLogo";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { Link } from "@/lib/i18n/navigation";
 
 export function SiteFooter() {
   const t = useTranslations("footer");
@@ -34,19 +35,19 @@ export function SiteFooter() {
             </h2>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="#categories" className="hover:text-ivory-200 underline-offset-4 hover:underline">
+                <Link href="/shop/podulu" className="hover:text-ivory-200 underline-offset-4 hover:underline">
                   {tNav("podulu")}
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#categories" className="hover:text-ivory-200 underline-offset-4 hover:underline">
+                <Link href="/shop/palukulu" className="hover:text-ivory-200 underline-offset-4 hover:underline">
                   {tNav("palukulu")}
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#catalogue-preview" className="hover:text-ivory-200 underline-offset-4 hover:underline">
+                <Link href="/shop" className="hover:text-ivory-200 underline-offset-4 hover:underline">
                   {t("allProducts")}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

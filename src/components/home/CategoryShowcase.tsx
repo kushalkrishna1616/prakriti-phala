@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "@/lib/i18n/navigation";
 import type { CategoryRecord, ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +48,9 @@ export function CategoryShowcase({
           {categories.map((cat) => {
             const isPodulu = cat.slug === "podulu";
             return (
-              <a
+              <Link
                 key={cat.id}
-                href={`#catalogue-${cat.slug}`}
+                href={`/shop/${cat.slug}`}
                 className="group relative flex flex-col overflow-hidden rounded-[14px] border border-ivory-300 bg-ivory-200 transition-all duration-300 hover:border-gold-500 hover:shadow-lift"
               >
                 {/* 4:5 Editorial Still-Life Placeholder */}
@@ -140,7 +141,7 @@ export function CategoryShowcase({
                     </span>
                   </div>
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>
@@ -152,9 +153,9 @@ export function CategoryShowcase({
           </p>
           <div className="no-scrollbar flex items-center gap-2.5 overflow-x-auto pb-2">
             {products.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={`#product-${item.slug}`}
+                href={`/product/${item.slug}`}
                 className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-ivory-300 bg-ivory-100 px-4 text-sm font-medium text-brown-900 transition-colors hover:border-gold-500 hover:bg-ivory-200"
               >
                 <span>
@@ -165,7 +166,7 @@ export function CategoryShowcase({
                     {item.name.te}
                   </span>
                 )}
-              </a>
+              </Link>
             ))}
           </div>
         </div>

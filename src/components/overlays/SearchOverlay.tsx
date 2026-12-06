@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
@@ -12,11 +13,13 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
 
 export function SearchOverlay({ products }: { products: ProductRecord[] }) {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("nav");
+  const router = useRouter();
   const { isSearchOpen, setSearchOpen } = useStorePreview();
   const [query, setQuery] = React.useState("");
 
@@ -31,8 +34,15 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
           p.slug.toLowerCase().includes(q) ||
           p.categorySlug.toLowerCase().includes(q)
       )
-      .slice(0, 8);
+      .slice(0, 6);
   }, [products, query]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchOpen(false);
+    const trimmed = query.trim();
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
+  };
 
   return (
     <Sheet open={isSearchOpen} onOpenChange={setSearchOpen}>
@@ -46,7 +56,7 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
           </SheetDescription>
         </div>
 
-        <div className="px-6 py-4">
+        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-2">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown-700 stroke-[1.5]"
@@ -61,7 +71,10 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
               className="pl-10"
             />
           </div>
-        </div>
+          <Button type="submit" variant="secondary" className="w-full" size="sm">
+            {t("viewAllResults")}
+          </Button>
+        </form>
 
         <div className="flex-1 overflow-y-auto px-6 pb-6">
           {results.length === 0 ? (
@@ -72,8 +85,8 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
             <ul className="divide-y divide-ivory-300">
               {results.map((item) => (
                 <li key={item.id}>
-                  <a
-                    href={`#product-${item.slug}`}
+                  <Link
+                    href={`/product/${item.slug}`}
                     onClick={() => setSearchOpen(false)}
                     className="flex items-center justify-between gap-3 py-3.5 hover:bg-ivory-200/60 rounded-[8px] px-2 -mx-2"
                   >
@@ -94,7 +107,7 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
                       <Badge variant="placeholder">Draft</Badge>
                       <ArrowRight className="h-4 w-4 text-gold-ink stroke-[1.5]" />
                     </div>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
