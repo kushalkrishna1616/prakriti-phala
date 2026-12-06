@@ -1,11 +1,22 @@
 <svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Illustrative botanical powder mound growing inside the bowl -->
-  <path d="M376 394C406 364 446 312 490 312C534 312 574 364 604 394C572 406 532 411 490 411C448 411 408 406 376 394Z" fill="#C49A4E"/>
-  <path d="M402 392C428 368 456 322 490 320C512 319 532 346 552 372C530 388 508 398 486 400C454 402 426 398 402 392Z" fill="#D4AE62" fill-opacity="0.65"/>
-  <!-- Fine granular texture dots -->
-  <circle cx="468" cy="348" r="1.6" fill="#7A5726" fill-opacity="0.45"/>
-  <circle cx="504" cy="340" r="1.5" fill="#7A5726" fill-opacity="0.4"/>
-  <circle cx="486" cy="364" r="1.8" fill="#7A5726" fill-opacity="0.35"/>
-  <circle cx="524" cy="372" r="1.4" fill="#7A5726" fill-opacity="0.4"/>
-  <circle cx="446" cy="374" r="1.5" fill="#7A5726" fill-opacity="0.4"/>
+  <defs>
+    <radialGradient id="powderMound" cx="44%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#DFB96E"/>
+      <stop offset="48%" stop-color="#BD9247"/>
+      <stop offset="86%" stop-color="#8B682B"/>
+      <stop offset="100%" stop-color="#6A4D1E"/>
+    </radialGradient>
+  </defs>
+  <!-- Naturally settled botanical powder mound inside the bowl -->
+  <path d="M366 394C398 370 434 316 490 306C546 316 582 370 614 394C580 410 536 417 490 417C444 417 400 410 366 394Z" fill="url(#powderMound)"/>
+  <!-- Sunlit crest -->
+  <path d="M412 376C440 348 466 314 490 310C508 313 526 336 544 362C522 378 498 388 472 390C444 392 426 386 412 376Z" fill="#EDD08E" fill-opacity="0.45"/>
+  <!-- Fine organic grain specks -->
+  <circle cx="468" cy="336" r="1.6" fill="#5A3F14" fill-opacity="0.45"/>
+  <circle cx="496" cy="324" r="1.4" fill="#FFF3D2" fill-opacity="0.55"/>
+  <circle cx="452" cy="358" r="1.8" fill="#5A3F14" fill-opacity="0.4"/>
+  <circle cx="516" cy="350" r="1.5" fill="#5A3F14" fill-opacity="0.4"/>
+  <circle cx="484" cy="368" r="1.7" fill="#FFF3D2" fill-opacity="0.4"/>
+  <circle cx="536" cy="378" r="1.6" fill="#5A3F14" fill-opacity="0.45"/>
+  <circle cx="432" cy="382" r="1.5" fill="#5A3F14" fill-opacity="0.35"/>
 </svg>

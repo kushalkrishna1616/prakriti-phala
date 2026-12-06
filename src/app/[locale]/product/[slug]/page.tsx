@@ -1,12 +1,9 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
-import { getCatalogRepository } from "@/lib/catalog/repository";
+import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
 
-export async function generateStaticParams() {
-  const products = await getCatalogRepository().getProducts();
-  return products.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ProductDetailPage({
   params,
@@ -16,14 +13,16 @@ export default async function ProductDetailPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const repo = getCatalogRepository();
-  const product = await repo.getProductBySlug(slug);
+  const repo = getServerCatalogRepository();
+  const product = await repo.getProductBySlug(slug).catch(() => null);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = await repo.getRelatedProducts(product, 4);
+  const relatedProducts = await repo
+    .getRelatedProducts(product, 4)
+    .catch(() => []);
 
   return (
     <ProductDetailView product={product} relatedProducts={relatedProducts} />

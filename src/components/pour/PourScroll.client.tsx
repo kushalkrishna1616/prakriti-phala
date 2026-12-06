@@ -8,12 +8,39 @@ import { TornPaperEdge } from "@/components/brand/Ornaments";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDefaultVariant, getVariantById } from "@/lib/catalog/pricing";
 import type { ProductRecord } from "@/lib/catalog/types";
 import { Link } from "@/lib/i18n/navigation";
 import { type PourAssetSet, resolvePourAssets } from "@/lib/pour/manifest";
+
+function PourUprightPlaceholder({ assets }: { assets: PourAssetSet }) {
+  return (
+    <section className="relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-between bg-forest-800 text-ivory-100">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={assets.bg}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover object-bottom pointer-events-none"
+      />
+      <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-4 sm:px-8 xl:px-12">
+        <div className="lg:w-7/12 relative aspect-[40/27] max-w-[760px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assets.shadow} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assets.bowlBack} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assets.lid} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assets.jar} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assets.bowlFront} alt="" className="absolute inset-0 h-full w-full object-contain" />
+        </div>
+      </div>
+      <TornPaperEdge fill="#F7F2E5" />
+    </section>
+  );
+}
 
 const PourScrollAnimated = dynamic(
   () => import("@/components/pour/PourScrollAnimated.client"),
@@ -31,14 +58,20 @@ interface NetworkInfoLike {
   effectiveType?: string;
 }
 
-function shouldUseStaticFallback(): boolean {
-  if (typeof window === "undefined") return true;
+const emptySubscribe = () => () => {};
+
+function subscribeReducedMotion(callback: () => void) {
+  const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getEnvStaticSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
-  if (document.documentElement.dataset.reduceMotion === "true") return true;
 
   const nav = navigator as Navigator & {
     connection?: NetworkInfoLike;
-    deviceMemory?: number;
   };
   if (nav.connection?.saveData) return true;
   if (
@@ -47,17 +80,13 @@ function shouldUseStaticFallback(): boolean {
   ) {
     return true;
   }
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2) {
-    return true;
-  }
   return false;
 }
 
 /**
- * Reusable Signature Pour Scroll section (Spec Section 7).
- * - Dynamically loads GSAP + ScrollTrigger only when within 1.5 viewports
- * - Renders static composed still under reduced-motion, save-data, low memory, or error
- * - Admin-replaceable featured product and visual asset manifest
+ * Full-screen Signature Pour section:
+ * - Renders upright scene immediately while GSAP chunk loads cleanly
+ * - Drops to static composed still only on reduced-motion, 2G/saveData, low memory, or error
  */
 export function PourScroll({
   product,
@@ -70,42 +99,25 @@ export function PourScroll({
   const { cartCount, setCartOpen, addToCartPreview, reduceMotion } =
     useStorePreview();
 
-  const sentinelRef = React.useRef<HTMLElement>(null);
-  const [inRange, setInRange] = React.useState(false);
   const [assetError, setAssetError] = React.useState(false);
-  const [envStatic, setEnvStatic] = React.useState(false);
+  const [allowAnimatedOverride, setAllowAnimatedOverride] =
+    React.useState(false);
+
+  const hydrated = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const envStatic = React.useSyncExternalStore(
+    subscribeReducedMotion,
+    getEnvStaticSnapshot,
+    () => false
+  );
 
   const assets = React.useMemo(
     () => resolvePourAssets(assetOverrides),
     [assetOverrides]
   );
-
-  React.useEffect(() => {
-    const check = () => setEnvStatic(shouldUseStaticFallback());
-    check();
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    mql.addEventListener("change", check);
-    return () => mql.removeEventListener("change", check);
-  }, [reduceMotion]);
-
-  React.useEffect(() => {
-    if (mode === "static" || envStatic || reduceMotion || assetError) return;
-    const el = sentinelRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setInRange(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "150% 0px" }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [mode, envStatic, reduceMotion, assetError]);
 
   const defaultVariant = product ? getDefaultVariant(product) : null;
   const [selectedVariantId, setSelectedVariantId] = React.useState(
@@ -121,7 +133,9 @@ export function PourScroll({
   const productTe = product?.name.te ?? t("sampleProductTe");
 
   const useStatic =
-    mode === "static" || reduceMotion || envStatic || assetError || !inRange;
+    mode === "static" ||
+    assetError ||
+    ((reduceMotion || envStatic) && !allowAnimatedOverride);
 
   const handleStaticAdd = () => {
     if (!product || !activeVariant) return;
@@ -135,10 +149,17 @@ export function PourScroll({
     window.setTimeout(() => setJustAdded(false), 1200);
   };
 
+  if (!hydrated && !useStatic) {
+    return (
+      <div id="pour-scroll-stage">
+        <PourUprightPlaceholder assets={assets} />
+      </div>
+    );
+  }
+
   return (
     <section
       id="pour-scroll-stage"
-      ref={sentinelRef}
       aria-labelledby="pour-stage-heading"
       className="relative bg-forest-800 text-ivory-100"
     >
@@ -149,70 +170,91 @@ export function PourScroll({
           onAssetError={() => setAssetError(true)}
         />
       ) : (
-        /* Static Composed Still Fallback (Spec 7.7) */
-        <div>
-          <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 pt-6 sm:px-8 xl:px-12">
+        /* Static Composed Still Fallback (Reduced Motion / Save-Data / Error) */
+        <div className="relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-between">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={assets.bg}
+            alt=""
+            onError={() => setAssetError(true)}
+            className="absolute inset-0 h-full w-full object-cover object-bottom pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-forest-800/70 via-forest-800/15 to-brown-900/35 pointer-events-none"
+          />
+
+          <div className="relative z-10 mx-auto flex w-full max-w-[1320px] items-center justify-between gap-4 px-4 pt-6 sm:px-8 xl:px-12">
             <a
               href="#categories"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ivory-100/30 bg-forest-700/80 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-100 hover:bg-forest-700"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ivory-100/35 bg-forest-800/80 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-100 hover:bg-forest-700"
             >
               <SkipForward className="h-3.5 w-3.5 stroke-[1.75]" />
               <span>{t("skip")}</span>
             </a>
 
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              aria-label="Open preview cart"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold-500/60 bg-ivory-100 px-4 text-xs font-semibold text-brown-900 hover:bg-ivory-200 cursor-pointer"
-            >
-              <ShoppingBag className="h-4 w-4 stroke-[1.5] text-forest-700" />
-              <span>
-                {cartCount} {cartCount === 1 ? "item" : "items"}
-              </span>
-            </button>
+            <div className="flex items-center gap-2">
+              {!assetError && (reduceMotion || envStatic) && (
+                <button
+                  type="button"
+                  onClick={() => setAllowAnimatedOverride(true)}
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-ivory-100/35 bg-forest-800/80 px-4 text-xs font-semibold text-ivory-100 hover:bg-forest-700 cursor-pointer"
+                >
+                  Enable scroll pour
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                aria-label="Open preview cart"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold-500/60 bg-ivory-100 px-4 text-xs font-semibold text-brown-900 shadow-lift hover:bg-ivory-200 cursor-pointer"
+              >
+                <ShoppingBag className="h-4 w-4 stroke-[1.5] text-forest-700" />
+                <span>
+                  {cartCount} {cartCount === 1 ? "item" : "items"}
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-8 lg:py-14 xl:px-12">
-            <div className="paper-grain rounded-[14px] border border-gold-500/40 bg-ivory-100 text-brown-900 p-6 sm:p-10">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-ink">
-                  {t("eyebrow")}
-                </p>
-                <Badge variant="placeholder">
-                  {assetError ? t("fallbackBadge") : t("prototypeBadge")}
-                </Badge>
+          <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-4 py-8 sm:px-8 xl:px-12">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <div className="relative mx-auto aspect-[40/27] w-full max-w-[760px]">
+                  {!assetError ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={assets.staticStill}
+                      alt={t("sceneAlt", { product: productEn })}
+                      onError={() => setAssetError(true)}
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center rounded-[14px] bg-ivory-100/90 p-6 text-center text-brown-900">
+                      <p className="font-display text-xl font-medium">
+                        {productEn}
+                      </p>
+                      <p lang="te" className="te-display text-2xl text-forest-700">
+                        {productTe}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <div className="relative aspect-[40/27] w-full overflow-hidden rounded-[12px] border border-ivory-300 bg-ivory-100">
-                    {!assetError ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={assets.staticStill}
-                        alt={t("sceneAlt", { product: productEn })}
-                        onError={() => setAssetError(true)}
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                        <p className="font-display text-lg font-medium text-brown-900">
-                          {productEn}
-                        </p>
-                        <p lang="te" className="te-display text-xl text-forest-700">
-                          {productTe}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 space-y-4">
-                  <div className="space-y-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-forest-700">
-                      {t("sampleProductLabel")}
+              <div className="lg:col-span-5">
+                <div className="rounded-[14px] border border-ivory-300 bg-ivory-100/95 p-6 sm:p-7 text-brown-900 shadow-lift space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-forest-700">
+                      {t("eyebrow")} · {t("collectionLabel")}
                     </span>
+                    <span className="rounded-full border border-dashed border-gold-500 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-gold-ink">
+                      {t("previewNote")}
+                    </span>
+                  </div>
+
+                  <div>
                     <h2
                       id="pour-stage-heading"
                       lang={locale === "te" ? "te" : "en"}
@@ -228,8 +270,8 @@ export function PourScroll({
                       lang={locale === "te" ? "en" : "te"}
                       className={
                         locale === "te"
-                          ? "font-display text-lg text-brown-700"
-                          : "te-display text-xl text-forest-700"
+                          ? "font-display text-lg text-brown-700 mt-0.5"
+                          : "te-display text-xl text-forest-700 mt-0.5"
                       }
                     >
                       {locale === "te" ? productEn : productTe}
@@ -241,7 +283,7 @@ export function PourScroll({
                   </p>
 
                   {product && (
-                    <div className="rounded-[14px] border border-ivory-300 bg-ivory-200/75 p-4 space-y-3">
+                    <div className="space-y-3 pt-1 border-t border-ivory-300">
                       <PriceDisplay
                         amountPaise={activeVariant?.pricePaise}
                         demoLabel={tCat("demoPriceLabel")}
@@ -285,7 +327,9 @@ export function PourScroll({
             </div>
           </div>
 
-          <TornPaperEdge fill="#F7F2E5" />
+          <div className="relative z-10">
+            <TornPaperEdge fill="#F7F2E5" />
+          </div>
         </div>
       )}
     </section>

@@ -7,14 +7,13 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PREVIEW_PRODUCTS } from "@/data/preview-catalogue";
 import { Link } from "@/lib/i18n/navigation";
 
 export default function WishlistPage() {
   const t = useTranslations("wishlistPage");
-  const { wishlistIds } = useStorePreview();
+  const { wishlistIds, catalogProducts } = useStorePreview();
 
-  const savedProducts = PREVIEW_PRODUCTS.filter((p) =>
+  const savedProducts = catalogProducts.filter((p) =>
     wishlistIds.includes(p.id)
   );
 

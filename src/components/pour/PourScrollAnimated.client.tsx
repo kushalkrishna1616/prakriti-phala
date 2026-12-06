@@ -4,13 +4,12 @@ import * as React from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Check, ShoppingBag, SkipForward } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ShoppingBag, SkipForward } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { TornPaperEdge } from "@/components/brand/Ornaments";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDefaultVariant, getVariantById } from "@/lib/catalog/pricing";
 import type { ProductRecord } from "@/lib/catalog/types";
@@ -26,6 +25,77 @@ interface PourScrollAnimatedProps {
   onAssetError: () => void;
 }
 
+interface GrainSeed {
+  tOffset: number;
+  spreadX: number;
+  spreadY: number;
+  radius: number;
+  alpha: number;
+  tone: string;
+}
+
+const GRAIN_COUNT = 54;
+const GRAIN_SEEDS: GrainSeed[] = Array.from({ length: GRAIN_COUNT }, (_, i) => {
+  const pseudo = ((i * 73 + 19) % 100) / 100;
+  const pseudo2 = ((i * 37 + 41) % 100) / 100;
+  const tones = ["#DFBA70", "#C49A4E", "#EDD08E", "#9A7332"];
+  return {
+    tOffset: i / GRAIN_COUNT,
+    spreadX: (pseudo - 0.5) * 26,
+    spreadY: (pseudo2 - 0.5) * 14,
+    radius: 1.1 + pseudo * 1.9,
+    alpha: 0.45 + pseudo2 * 0.45,
+    tone: tones[i % tones.length] ?? "#C49A4E",
+  };
+});
+
+/**
+ * Renders crisp scroll-synchronized powder particles falling along the curved
+ * pour trajectory from jar lip (334, 214) into ceramic bowl center (490, 386).
+ */
+function renderPowderParticles(
+  canvas: HTMLCanvasElement | null,
+  progress: number
+) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Active pour window: 0.36 to 0.78
+  if (progress < 0.36 || progress > 0.78) return;
+
+  const pourPhase = (progress - 0.36) / (0.78 - 0.36); // 0..1
+  const envelope =
+    pourPhase < 0.15
+      ? pourPhase / 0.15
+      : pourPhase > 0.85
+        ? (1 - pourPhase) / 0.15
+        : 1;
+
+  for (const grain of GRAIN_SEEDS) {
+    // Continuous downward stream travel driven deterministically by scroll progress
+    const travel = (pourPhase * 3.4 + grain.tOffset) % 1;
+    // Cubic curve from (334, 214) -> (490, 386)
+    const x =
+      334 +
+      (490 - 334) * Math.pow(travel, 0.85) +
+      grain.spreadX * (0.35 + travel * 0.85);
+    const y =
+      214 +
+      (386 - 214) * Math.pow(travel, 1.32) +
+      grain.spreadY * travel;
+
+    ctx.beginPath();
+    ctx.arc(x, y, grain.radius, 0, Math.PI * 2);
+    ctx.fillStyle = grain.tone;
+    ctx.globalAlpha = grain.alpha * envelope * (1 - travel * 0.25);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 export default function PourScrollAnimated({
   product,
   assets,
@@ -38,7 +108,7 @@ export default function PourScrollAnimated({
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
-  const eyebrowRef = React.useRef<HTMLDivElement>(null);
+  const scrollCueRef = React.useRef<HTMLDivElement>(null);
   const shadowRef = React.useRef<HTMLImageElement>(null);
   const lidRef = React.useRef<HTMLImageElement>(null);
   const bowlBackRef = React.useRef<HTMLImageElement>(null);
@@ -46,7 +116,8 @@ export default function PourScrollAnimated({
   const heapRef = React.useRef<HTMLImageElement>(null);
   const streamRef = React.useRef<HTMLDivElement>(null);
   const jarRef = React.useRef<HTMLImageElement>(null);
-  const particlesRef = React.useRef<HTMLImageElement>(null);
+  const particlesImgRef = React.useRef<HTMLImageElement>(null);
+  const particleCanvasRef = React.useRef<HTMLCanvasElement>(null);
   const infoCardRef = React.useRef<HTMLDivElement>(null);
   const progressBarRef = React.useRef<HTMLDivElement>(null);
 
@@ -69,12 +140,9 @@ export default function PourScrollAnimated({
 
       mm.add(
         {
-          desktop:
-            "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-          tablet:
-            "(min-width: 640px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)",
-          mobile:
-            "(max-width: 639px) and (prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 1024px)",
+          tablet: "(min-width: 640px) and (max-width: 1023px)",
+          mobile: "(max-width: 639px)",
         },
         (ctx) => {
           const { desktop, tablet, mobile } = ctx.conditions ?? {};
@@ -84,36 +152,39 @@ export default function PourScrollAnimated({
           const pivotOrigin = `${POUR_MANIFEST.pivotPercent.x}% ${POUR_MANIFEST.pivotPercent.y}%`;
           const spriteState = { frame: 0 };
 
-          // Initial resting states (Beat 1 pre-arrival)
+          // 0% State: Upright jar & empty ceramic bowl clearly visible immediately
           gsap.set(
             [
+              shadowRef.current,
               bowlBackRef.current,
               bowlFrontRef.current,
-              jarRef.current,
               lidRef.current,
-              shadowRef.current,
+              jarRef.current,
             ],
-            { opacity: 0, y: 24 }
+            { opacity: 1, y: 0, x: 0 }
           );
-          gsap.set(eyebrowRef.current, { opacity: 0, y: 12 });
           gsap.set(jarRef.current, {
             rotation: 0,
             transformOrigin: pivotOrigin,
           });
           gsap.set(heapRef.current, {
             opacity: 0,
-            scale: 0.25,
+            scale: 0.14,
             transformOrigin: "61.25% 74%",
           });
           gsap.set(streamRef.current, {
             opacity: 0,
             clipPath: "inset(0% 0% 100% 0%)",
           });
-          if (particlesRef.current) {
-            gsap.set(particlesRef.current, { opacity: 0, y: -6 });
+          if (particlesImgRef.current) {
+            gsap.set(particlesImgRef.current, { opacity: 0, y: -8 });
           }
-          gsap.set(infoCardRef.current, { opacity: 0, y: 18 });
-          gsap.set(progressBarRef.current, { scaleX: 0, transformOrigin: "left center" });
+          gsap.set(infoCardRef.current, { opacity: 0, y: 24 });
+          gsap.set(scrollCueRef.current, { opacity: 1, y: 0 });
+          gsap.set(progressBarRef.current, {
+            scaleX: 0,
+            transformOrigin: "left center",
+          });
 
           const tl = gsap.timeline({
             defaults: { ease: "none" },
@@ -121,100 +192,99 @@ export default function PourScrollAnimated({
               trigger: triggerEl,
               start: "top top",
               end: desktop
-                ? "+=230%"
+                ? "+=250%"
                 : tablet
-                  ? "+=170%"
+                  ? "+=180%"
                   : "bottom bottom",
               pin: Boolean(desktop || tablet),
-              scrub: mobile ? 0.5 : 0.6,
+              scrub: mobile ? 0.35 : 0.4,
               anticipatePin: desktop || tablet ? 1 : 0,
               invalidateOnRefresh: true,
               onToggle: (self) => {
                 document.documentElement.dataset.pourActive = self.isActive
                   ? "true"
                   : "false";
-                const willChangeVal = self.isActive ? "transform" : "auto";
-                if (jarRef.current) jarRef.current.style.willChange = willChangeVal;
-                if (streamRef.current)
-                  streamRef.current.style.willChange = willChangeVal;
+                const wc = self.isActive ? "transform" : "auto";
+                if (jarRef.current) jarRef.current.style.willChange = wc;
+                if (streamRef.current) streamRef.current.style.willChange = wc;
               },
               onUpdate: (self) => {
                 if (progressBarRef.current) {
                   progressBarRef.current.style.transform = `scaleX(${self.progress})`;
                 }
+                if (desktop || tablet) {
+                  renderPowderParticles(
+                    particleCanvasRef.current,
+                    self.progress
+                  );
+                }
               },
             },
           });
 
-          // Beat 1 (0–15%): Jar, lid, and bowl arrive calmly
+          // 0–15%: Scroll cue fades, jar lifts gently off limestone ready to pour
           tl.to(
-            eyebrowRef.current,
-            { opacity: 1, y: 0, duration: 0.11, ease: "power2.out" },
+            scrollCueRef.current,
+            { opacity: 0, y: -10, duration: 0.12 },
             0
           )
             .to(
-              [
-                shadowRef.current,
-                bowlBackRef.current,
-                bowlFrontRef.current,
-                lidRef.current,
-                jarRef.current,
-              ],
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.14,
-                stagger: 0.015,
-                ease: "power2.out",
-              },
-              0.01
+              jarRef.current,
+              { y: -18, duration: 0.15, ease: "power1.out" },
+              0
+            )
+            .to(
+              shadowRef.current,
+              { opacity: 0.88, duration: 0.15 },
+              0
             );
 
-          // Beat 2 (15–40%): Jar tilts gracefully toward the bowl
+          // 15–40%: Jar tilts smoothly toward the ceramic bowl (0 -> 114 deg)
           tl.to(
             jarRef.current,
             {
-              rotation: 112,
+              rotation: 114,
+              y: -32,
+              x: 10,
               duration: 0.25,
               ease: "power1.inOut",
             },
             0.15
           ).to(
             shadowRef.current,
-            { x: -12, opacity: 0.85, duration: 0.25 },
+            { x: -16, opacity: 0.72, duration: 0.25 },
             0.15
           );
 
-          // Beat 3 (40–75%): Powder ribbon pours, mound grows inside bowl
-          tl.set(streamRef.current, { opacity: 1 }, 0.4)
+          // 40–75%: Powder stream flows continuously & mound grows inside bowl
+          tl.set(streamRef.current, { opacity: 1 }, 0.38)
             .to(
               streamRef.current,
               {
                 clipPath: "inset(0% 0% 0% 0%)",
-                duration: 0.09,
+                duration: 0.08,
                 ease: "power1.out",
               },
-              0.4
+              0.38
             )
             .to(
               heapRef.current,
               {
                 opacity: 1,
                 scale: 1,
-                duration: 0.28,
+                duration: 0.34,
                 ease: "power1.out",
               },
-              0.44
+              0.41
             );
 
-          // Optional WebP sprite stream progression on desktop/tablet when supplied
           if ((desktop || tablet) && assets.streamSprite) {
             const { frames, columns } = assets.streamSprite;
             tl.to(
               spriteState,
               {
                 frame: frames - 1,
-                duration: 0.3,
+                duration: 0.34,
                 onUpdate: () => {
                   if (!streamRef.current) return;
                   const idx = Math.min(
@@ -226,55 +296,59 @@ export default function PourScrollAnimated({
                   streamRef.current.style.backgroundPosition = `${-col * 100}% ${-row * 100}%`;
                 },
               },
-              0.42
+              0.4
             );
           }
 
-          // Subtle particles on desktop and tablet only (omitted on mobile)
-          if ((desktop || tablet) && particlesRef.current) {
+          if ((desktop || tablet) && particlesImgRef.current) {
             tl.to(
-              particlesRef.current,
-              { opacity: 0.85, y: 6, duration: 0.18, ease: "power1.out" },
-              0.46
+              particlesImgRef.current,
+              { opacity: 0.9, y: 10, duration: 0.22 },
+              0.42
             ).to(
-              particlesRef.current,
-              { opacity: 0, y: 14, duration: 0.1 },
+              particlesImgRef.current,
+              { opacity: 0, y: 20, duration: 0.1 },
               0.66
             );
           }
 
-          // Stream tapers out cleanly as pour completes
+          // Stream tapers cleanly off at 68–76%
           tl.to(
             streamRef.current,
             {
               clipPath: "inset(100% 0% 0% 0%)",
               opacity: 0,
               duration: 0.08,
-              ease: "power1.in",
             },
             0.68
           );
 
-          // Beat 4 (75–90%): Product name, Telugu name, weight chips & CTA reveal
+          // 75–90%: Product name, Telugu name, weight selector & CTA reveal
           tl.to(
             infoCardRef.current,
             {
               opacity: 1,
               y: 0,
-              duration: 0.15,
+              duration: 0.16,
               ease: "power2.out",
             },
-            0.75
+            0.74
           );
 
-          // Beat 5 (90–100%): Jar eases back slightly before natural release
+          // 90–100%: Jar settles gracefully back toward upright before unpinning
           tl.to(
             jarRef.current,
             {
-              rotation: 94,
+              rotation: 18,
+              y: 0,
+              x: 0,
               duration: 0.1,
               ease: "power1.out",
             },
+            0.9
+          ).to(
+            shadowRef.current,
+            { x: 0, opacity: 1, duration: 0.1 },
             0.9
           );
         }
@@ -282,7 +356,7 @@ export default function PourScrollAnimated({
 
       const refreshTimer = window.setTimeout(() => {
         ScrollTrigger.refresh();
-      }, 150);
+      }, 180);
 
       return () => {
         window.clearTimeout(refreshTimer);
@@ -306,37 +380,45 @@ export default function PourScrollAnimated({
   };
 
   return (
-    <div
-      ref={wrapperRef}
-      className="relative max-sm:h-[210svh] sm:h-auto"
-    >
+    <div ref={wrapperRef} className="relative max-sm:h-[225svh] sm:h-auto">
       <div
         ref={stageRef}
-        className="max-sm:sticky max-sm:top-0 max-sm:min-h-[100svh] sm:min-h-[100svh] flex flex-col justify-between bg-forest-800 text-ivory-100"
+        className="max-sm:sticky max-sm:top-0 relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-between bg-forest-800 text-ivory-100"
       >
-        {/* Top Persistent Escape Hatch & Docked Mini-Cart */}
+        {/* Full-bleed Photorealistic Atelier Backdrop */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={assets.bg}
+          alt=""
+          onError={onAssetError}
+          className="absolute inset-0 h-full w-full object-cover object-bottom pointer-events-none select-none"
+        />
+        {/* Subtle edge vignette so controls & typography remain crisp */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-forest-800/70 via-forest-800/15 to-brown-900/35 pointer-events-none"
+        />
+
+        {/* Top Bar: Skip to Products + Scroll Progress + Docked Cart */}
         <div className="relative z-20 mx-auto flex w-full max-w-[1320px] items-center justify-between gap-4 px-4 pt-4 sm:px-8 sm:pt-6 xl:px-12">
           <a
             href="#categories"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ivory-100/30 bg-forest-700/85 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-100 hover:bg-forest-700"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ivory-100/35 bg-forest-800/80 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-100 backdrop-blur-xs hover:bg-forest-700"
           >
             <SkipForward className="h-3.5 w-3.5 stroke-[1.75]" />
             <span>{t("skip")}</span>
           </a>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:block h-1 w-24 overflow-hidden rounded-full bg-ivory-100/20">
-              <div
-                ref={progressBarRef}
-                className="h-full w-full bg-gold-500"
-              />
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:block h-1 w-28 overflow-hidden rounded-full bg-ivory-100/25">
+              <div ref={progressBarRef} className="h-full w-full bg-gold-500" />
             </div>
 
             <button
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label="Open preview cart"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold-500/60 bg-ivory-100 px-4 text-xs font-semibold text-brown-900 hover:bg-ivory-200 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold-500/60 bg-ivory-100 px-4 text-xs font-semibold text-brown-900 shadow-lift hover:bg-ivory-200 cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4 stroke-[1.5] text-forest-700" />
               <span>
@@ -346,155 +428,165 @@ export default function PourScrollAnimated({
           </div>
         </div>
 
-        {/* Center Ivory Paper Stage */}
-        <div className="mx-auto my-auto w-full max-w-[1320px] px-4 py-4 sm:px-8 sm:py-6 xl:px-12">
-          <div className="paper-grain rounded-[14px] border border-gold-500/40 bg-ivory-100 text-brown-900 p-4 sm:p-8 lg:p-10">
-            <div ref={eyebrowRef} className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-gold-ink">
-                {t("eyebrow")}
-              </p>
-              <Badge variant="placeholder">{t("prototypeBadge")}</Badge>
+        {/* Full-Screen Stage Grid */}
+        <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-4 py-4 sm:px-8 xl:px-12">
+          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-8">
+            {/* Layered Jar, Stream, Particles, Mound & Ceramic Bowl */}
+            <div className="lg:col-span-7">
+              <div
+                role="img"
+                aria-label={t("sceneAlt", { product: productEn })}
+                className="relative mx-auto aspect-[40/27] w-full max-w-[760px] select-none"
+              >
+                {/* 1. Directional Contact Shadows */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={shadowRef}
+                  src={assets.shadow}
+                  alt=""
+                  onError={onAssetError}
+                  className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+
+                {/* 2. Ceramic Bowl Back */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={bowlBackRef}
+                  src={assets.bowlBack}
+                  alt=""
+                  onError={onAssetError}
+                  className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+
+                {/* 3. Gradually Growing Powder Mound */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={heapRef}
+                  src={assets.heap}
+                  alt=""
+                  onError={onAssetError}
+                  className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+
+                {/* 4. Flowing Powder Stream */}
+                <div
+                  ref={streamRef}
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={
+                    assets.streamSprite
+                      ? {
+                          backgroundImage: `url(${assets.streamSprite.url})`,
+                          backgroundSize: `${assets.streamSprite.columns * 100}% auto`,
+                          backgroundRepeat: "no-repeat",
+                        }
+                      : undefined
+                  }
+                >
+                  {!assets.streamSprite && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={assets.stream}
+                      alt=""
+                      onError={onAssetError}
+                      className="h-full w-full object-contain"
+                    />
+                  )}
+                </div>
+
+                {/* 5. Live Scroll-Driven Fine Powder Particles (Desktop/Tablet) */}
+                <canvas
+                  ref={particleCanvasRef}
+                  width={800}
+                  height={540}
+                  aria-hidden="true"
+                  className="hidden sm:block absolute inset-0 h-full w-full pointer-events-none"
+                />
+
+                {/* 6. Ambient Particle Layer */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={particlesImgRef}
+                  src={assets.particles}
+                  alt=""
+                  className="hidden sm:block absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+
+                {/* 7. Resting Brass Lid */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={lidRef}
+                  src={assets.lid}
+                  alt=""
+                  onError={onAssetError}
+                  className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+
+                {/* 8. Realistic Glass Jar with Prakriti Phala Branding */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={jarRef}
+                  src={assets.jar}
+                  alt=""
+                  onError={onAssetError}
+                  className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+
+                {/* 9. Ceramic Bowl Front Rim */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  ref={bowlFrontRef}
+                  src={assets.bowlFront}
+                  alt=""
+                  onError={onAssetError}
+                  className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-              {/* Layered Visual Stack (back to front per Spec 7.3) */}
-              <div className="lg:col-span-7">
-                <div
-                  role="img"
-                  aria-label={t("sceneAlt", { product: productEn })}
-                  className="relative aspect-[40/27] w-full overflow-hidden rounded-[12px] border border-ivory-300 bg-ivory-100 select-none"
-                >
-                  {/* 1. Background */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={assets.bg}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 2. Contact Shadow */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={shadowRef}
-                    src={assets.shadow}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 3. Bowl Back */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={bowlBackRef}
-                    src={assets.bowlBack}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 4. Growing Powder Mound */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={heapRef}
-                    src={assets.heap}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 5. Powder Stream (SVG ribbon or sprite sheet) */}
-                  <div
-                    ref={streamRef}
-                    aria-hidden="true"
-                    className="absolute inset-0 pointer-events-none"
-                    style={
-                      assets.streamSprite
-                        ? {
-                            backgroundImage: `url(${assets.streamSprite.url})`,
-                            backgroundSize: `${assets.streamSprite.columns * 100}% auto`,
-                            backgroundRepeat: "no-repeat",
-                          }
-                        : undefined
-                    }
-                  >
-                    {!assets.streamSprite && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={assets.stream}
-                        alt=""
-                        onError={onAssetError}
-                        className="h-full w-full object-contain"
-                      />
-                    )}
-                  </div>
-
-                  {/* 6. Resting Lid */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={lidRef}
-                    src={assets.lid}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 7. Tilting Product Jar */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={jarRef}
-                    src={assets.jar}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 8. Bowl Front Rim (occludes bottom of heap & stream) */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={bowlFrontRef}
-                    src={assets.bowlFront}
-                    alt=""
-                    onError={onAssetError}
-                    className="absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-
-                  {/* 9. Subtle Particles (Desktop & Tablet only) */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={particlesRef}
-                    src={assets.particles}
-                    alt=""
-                    className="hidden sm:block absolute inset-0 h-full w-full object-contain pointer-events-none"
-                  />
-                </div>
+            {/* Right Editorial Anchor & Product Reveal */}
+            <div className="lg:col-span-5 relative">
+              {/* Calm 0% Scroll Prompt */}
+              <div
+                ref={scrollCueRef}
+                className="mb-3 inline-flex items-center gap-2 rounded-full border border-ivory-100/35 bg-forest-800/75 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-100 backdrop-blur-xs"
+              >
+                <span>{t("scrollPrompt")}</span>
+                <ArrowDown className="h-3.5 w-3.5 text-gold-500 stroke-[1.75]" />
               </div>
 
-              {/* Beat 4 Product Reveal Card */}
-              <div ref={infoCardRef} className="lg:col-span-5 space-y-4">
-                <div className="space-y-1.5">
+              {/* Beat 4 Reveal Card: Clean Customer-Facing Editorial Panel */}
+              <div
+                ref={infoCardRef}
+                className="rounded-[14px] border border-ivory-300 bg-ivory-100/95 p-5 sm:p-7 text-brown-900 shadow-lift backdrop-blur-sm space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-forest-700">
-                    {t("sampleProductLabel")}
+                    {t("eyebrow")} · {t("collectionLabel")}
                   </span>
+                  <span className="rounded-full border border-dashed border-gold-500 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-gold-ink">
+                    {t("previewNote")}
+                  </span>
+                </div>
 
+                <div>
                   <h2
                     id="pour-stage-heading"
                     lang={locale === "te" ? "te" : "en"}
                     className={
                       locale === "te"
                         ? "te-display text-2xl sm:text-4xl font-semibold text-brown-900 leading-tight"
-                        : "font-display text-2xl sm:text-4xl font-medium text-brown-900 leading-tight"
+                        : "font-display text-3xl sm:text-4xl font-medium text-brown-900 leading-tight"
                     }
                   >
                     {locale === "te" ? productTe : productEn}
                   </h2>
-
                   <p
                     lang={locale === "te" ? "en" : "te"}
                     className={
                       locale === "te"
-                        ? "font-display text-base sm:text-lg text-brown-700"
-                        : "te-display text-lg sm:text-2xl text-forest-700"
+                        ? "font-display text-base sm:text-lg text-brown-700 mt-0.5"
+                        : "te-display text-lg sm:text-2xl text-forest-700 mt-0.5"
                     }
                   >
                     {locale === "te" ? productEn : productTe}
@@ -506,8 +598,8 @@ export default function PourScrollAnimated({
                 </p>
 
                 {product && (
-                  <div className="rounded-[14px] border border-ivory-300 bg-ivory-200/75 p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-3 pt-1 border-t border-ivory-300">
+                    <div className="flex items-center justify-between gap-2 pt-1">
                       <PriceDisplay
                         amountPaise={activeVariant?.pricePaise}
                         demoLabel={tCat("demoPriceLabel")}
@@ -553,7 +645,9 @@ export default function PourScrollAnimated({
           </div>
         </div>
 
-        <TornPaperEdge fill="#F7F2E5" />
+        <div className="relative z-10">
+          <TornPaperEdge fill="#F7F2E5" />
+        </div>
       </div>
     </div>
   );

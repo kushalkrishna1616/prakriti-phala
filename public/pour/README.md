@@ -1,21 +1,20 @@
-# Pour Scroll Assets Manifest (Phase 3)
+# Pour Scroll Visual Assets & Cutout Specification
 
-This directory contains the layered visual assets and manifest for the signature **PourScroll** section (Spec Sections 7 & 11).
+This folder stores the layered visual assets used by `PourScroll`.
 
-## Current Phase 3 Assets (Illustrative Prototype Layers)
-All SVG layers share a synchronized `800×540` coordinate space with the jar lip pivot calibrated at `(330, 210)` (`41.25% 38.89%`):
+## Active Assets
+- `atelier-bg.webp` (`1600×900`, ~41 KB) — Photorealistic generated limestone tabletop & botanical leaf scenography (decorative environment only; no product depicted).
+- `shadow.svg`, `bowl-back.svg`, `bowl-front.svg`, `heap.svg`, `stream.svg`, `jar.svg`, `lid.svg`, `particles.svg`, `static-still.svg` — Synchronized `800×540` transparent foreground layers aligned to jar lip pivot `(330, 210)` (`41.25% 38.89%`).
+- `manifest.json` — Asset manifest consumed by `PourScroll`.
 
-- `bg.svg` — Warm ivory tabletop backdrop
-- `shadow.svg` — Contact shadows for lid, jar, and bowl
-- `bowl-back.svg` — Inner stoneware bowl wall
-- `heap.svg` — Illustrative powder mound inside the bowl
-- `stream.svg` — Flowing powder ribbon from jar lip to bowl
-- `jar.svg` — Frosted glass jar body with heritage label
-- `lid.svg` — Resting brass lid beside the jar
-- `bowl-front.svg` — Outer stoneware bowl rim & body
-- `particles.svg` — Subtle floating dust flecks (desktop/tablet only)
-- `static-still.svg` — Static composed Beat 4–5 still for `prefers-reduced-motion`, slow connections, and fallback
-- `manifest.json` — Declarative asset manifest consumed by `PourScroll`
+## Required Transparent Studio Assets (To Substitute Real Product Photography)
+When photographing or rendering the physical jar and product, provide transparent PNG/WebP cutouts at **1600×1080px** (or **2560×1600px** @2x) sharing the exact same canvas frame and lip pivot:
 
-## Substituting Real Studio Photography in Admin
-When real product photography and transparent WebP/AVIF layers are ready, update `manifest.json` (or pass product-specific `PourAssetSet` overrides from MongoDB Admin) without modifying frontend animation code. Optional `streamSprite` (`{ url, frames, columns }`) is also supported for 24–30 frame WebP sprite sheets on desktop/tablet.
+1. `jar-cutout.webp` (`1600×1080`, RGBA transparent) — Frosted glass jar upright with real Prakriti Phala label; lip aligned at `41.25% X, 38.89% Y`.
+2. `lid-cutout.webp` (`1600×1080`, RGBA transparent) — Brushed brass lid resting to the left of the jar.
+3. `bowl-back.webp` (`1600×1080`, RGBA transparent) — Ceramic stoneware bowl interior wall.
+4. `bowl-front.webp` (`1600×1080`, RGBA transparent) — Ceramic stoneware bowl outer front rim/body (exact pixel match with `bowl-back.webp`).
+5. `powder-mound.webp` (`1600×1080`, RGBA transparent) — Real photographed mound of the featured product seated inside the bowl opening.
+6. `powder-stream-sprite.webp` (`30 frames`, each `1600×1080`, RGBA transparent) — Falling powder ribbon from lip into bowl.
+7. `contact-shadows.webp` (`1600×1080`, RGBA transparent) — Soft directional shadows beneath lid, jar, and bowl.
+8. `static-fallback.webp` (`1600×1080`, RGB/WebP) — Full composite still for reduced-motion / slow-network fallback.

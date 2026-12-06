@@ -12,8 +12,8 @@ import type {
 } from "./types.ts";
 
 /**
- * Development-only preview repository backed by the specification's 17 draft products.
- * Replace this implementation with MongoDB/Mongoose queries in later backend phases.
+ * In-memory repository preserved strictly for unit tests and offline fallback.
+ * Runtime Next.js pages use getServerCatalogRepository() backed by MongoDB Atlas.
  */
 class PreviewCatalogRepository implements CatalogRepository {
   async getCategories(): Promise<CategoryRecord[]> {
@@ -94,7 +94,6 @@ class PreviewCatalogRepository implements CatalogRepository {
       if (sort === "newest") {
         return b.sortOrder - a.sortOrder;
       }
-      // featured default: featured items first, then sortOrder
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
       return a.sortOrder - b.sortOrder;
     });

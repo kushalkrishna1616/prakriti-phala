@@ -1,18 +1,75 @@
 <svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Frosted glass jar body aligned with lip pivot at (330, 210) -->
-  <!-- Jar spans x=224..330, y=210..424 -->
-  <rect x="224" y="210" width="106" height="214" rx="16" fill="#EDE6D3" fill-opacity="0.76" stroke="#345237" stroke-width="2.2"/>
-  <!-- Neck rim -->
-  <rect x="234" y="204" width="86" height="12" rx="4" fill="#F7F2E5" stroke="#345237" stroke-width="1.8"/>
-  <!-- Inner powder fill inside jar (prototype illustrative tone) -->
-  <path d="M232 308C258 302 296 312 322 306V408C322 413 317 418 310 418H244C237 418 232 413 232 408V308Z" fill="#C49A4E" fill-opacity="0.72"/>
-  <!-- Heritage paper label on jar -->
-  <rect x="238" y="252" width="78" height="92" rx="7" fill="#F7F2E5" stroke="#B88A44" stroke-width="1.3"/>
-  <circle cx="277" cy="276" r="10" fill="#345237"/>
-  <path d="M277 270C274 272 273.5 275.5 277 278C280.5 275.5 280 272 277 270Z" stroke="#B88A44" stroke-width="1.2"/>
-  <line x1="252" y1="298" x2="302" y2="298" stroke="#345237" stroke-width="2" stroke-linecap="round"/>
-  <line x1="258" y1="310" x2="296" y2="310" stroke="#7A5726" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="262" y1="322" x2="292" y2="322" stroke="#5A4637" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round"/>
-  <!-- Subtle glass highlight -->
-  <line x1="236" y1="226" x2="236" y2="404" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <!-- Cylindrical studio glass refraction gradients -->
+    <linearGradient id="glassShell" x1="216" y1="260" x2="338" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="10%" stop-color="#FFFDF8" stop-opacity="0.22"/>
+      <stop offset="30%" stop-color="#F7F2E5" stop-opacity="0.06"/>
+      <stop offset="68%" stop-color="#39291F" stop-opacity="0.08"/>
+      <stop offset="88%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="96%" stop-color="#39291F" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="glassShoulder" x1="234" y1="205" x2="320" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="45%" stop-color="#EDE6D3" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#5A4637" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="jarPowder" x1="226" y1="305" x2="328" y2="418" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DFB96E"/>
+      <stop offset="35%" stop-color="#C49646"/>
+      <stop offset="78%" stop-color="#9A702B"/>
+      <stop offset="100%" stop-color="#6F4E1B"/>
+    </linearGradient>
+    <linearGradient id="paperLabel" x1="234" y1="295" x2="320" y2="295" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDE4CE"/>
+      <stop offset="22%" stop-color="#FAF6EC"/>
+      <stop offset="65%" stop-color="#F4EDE0"/>
+      <stop offset="100%" stop-color="#DDD2B8"/>
+    </linearGradient>
+    <linearGradient id="glassNeck" x1="244" y1="192" x2="310" y2="216" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="50%" stop-color="#E5DDD0" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#7A6858" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Inner powder mass inside the glass jar -->
+  <path d="M225 312C248 305 304 307 329 312V405C329 415 320 422 308 422H246C234 422 225 415 225 405V312Z" fill="url(#jarPowder)"/>
+  <ellipse cx="277" cy="311" rx="51" ry="8" fill="#E8CA84"/>
+  <ellipse cx="277" cy="312" rx="46" ry="5" fill="#C99B4A" fill-opacity="0.65"/>
+
+  <!-- Sculpted glass apothecary jar silhouette (lip pivot calibrated at 330, 210) -->
+  <path d="M248 202H306V214C306 226 334 236 334 256V406C334 420 322 428 306 428H248C232 428 220 420 220 406V256C220 236 248 226 248 214V202Z" fill="url(#glassShell)"/>
+
+  <!-- Glass shoulder reflection arc -->
+  <path d="M225 254C226 239 249 229 250 216H304C305 229 328 239 329 254" stroke="url(#glassShoulder)" stroke-width="2" fill="none"/>
+
+  <!-- Outer glass contour & thick heavy glass base -->
+  <path d="M248 202H306V214C306 226 334 236 334 256V406C334 420 322 428 306 428H248C232 428 220 420 220 406V256C220 236 248 226 248 214V202Z" stroke="#4D3B2E" stroke-opacity="0.35" stroke-width="1.3"/>
+  <path d="M224 408C225 418 234 424 248 424H306C320 424 329 418 330 408C324 414 316 416 306 416H248C238 416 230 414 224 408Z" fill="#FFFFFF" fill-opacity="0.45"/>
+
+  <!-- Threaded glass neck & rolled lip -->
+  <rect x="244" y="195" width="66" height="9" rx="4" fill="url(#glassNeck)" stroke="#4D3B2E" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M246 208H308" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"/>
+  <ellipse cx="277" cy="196" rx="31" ry="4.5" fill="#F7F2E5" fill-opacity="0.7" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1"/>
+
+  <!-- Wrap-around textured heritage paper label -->
+  <path d="M234 260C256 264 298 264 320 260V364C298 368 256 368 234 364V260Z" fill="url(#paperLabel)" stroke="#B88A44" stroke-width="1"/>
+  <path d="M238 265C258 268.5 296 268.5 316 265V359C296 362.5 258 362.5 238 359V265Z" stroke="#345237" stroke-opacity="0.22" stroke-width="0.75"/>
+
+  <!-- Botanical seal on label -->
+  <circle cx="277" cy="288" r="11.5" fill="#345237" stroke="#B88A44" stroke-width="1"/>
+  <path d="M277 280.5C274.2 282.5 273.5 286 277 288.5C280.5 286 279.8 282.5 277 280.5Z" stroke="#B88A44" stroke-width="1.1"/>
+  <path d="M270.8 291C271.8 294.2 274.2 295.6 277 295.6C279.8 295.6 282.2 294.2 283.2 291" stroke="#B88A44" stroke-width="1.1" stroke-linecap="round"/>
+
+  <text x="277" y="317" text-anchor="middle" fill="#345237" font-family="Georgia, serif" font-size="11.5" font-weight="600">ప్రకృతి ఫల</text>
+  <text x="277" y="331" text-anchor="middle" fill="#39291F" font-family="Georgia, serif" font-size="7" letter-spacing="1.4">PRAKRITI PHALA</text>
+  <line x1="252" y1="339" x2="302" y2="339" stroke="#B88A44" stroke-opacity="0.7" stroke-width="0.8"/>
+  <text x="277" y="350" text-anchor="middle" fill="#5A4637" font-family="sans-serif" font-size="6.4" letter-spacing="0.9">PODULU · PALUKULU</text>
+
+  <!-- Crisp studio window specular strips on glass -->
+  <path d="M229 258C229 246 238 238 245 232" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="228" y="262" width="5.5" height="142" rx="2.75" fill="#FFFFFF" fill-opacity="0.48"/>
+  <rect x="322" y="264" width="3" height="136" rx="1.5" fill="#FFFFFF" fill-opacity="0.32"/>
 </svg>

@@ -57,11 +57,17 @@ export function ProductCataloguePreview({
         </div>
 
         {/* Responsive Grid: 2-col mobile, 3-col tablet, 4-col desktop */}
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {featuredProducts.length === 0 ? (
+          <div className="mt-8 rounded-[14px] border border-ivory-300 bg-ivory-200/60 p-8 text-center text-sm text-brown-700">
+            Catalogue launching soon — published products will appear here once verified.
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
 
         {/* Complete 17-Product Preview Catalogue */}
         <div id="catalogue-podulu" className="mt-20 pt-12 border-t border-ivory-300">
@@ -109,11 +115,17 @@ export function ProductCataloguePreview({
           </div>
 
           {/* 4-col Desktop, 3-col Tablet, 2-col Mobile */}
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {filteredProducts.length === 0 ? (
+            <div className="mt-8 rounded-[14px] border border-ivory-300 bg-ivory-200/60 p-8 text-center text-sm text-brown-700">
+              No published products match this view yet. Draft records appear in local development only.
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

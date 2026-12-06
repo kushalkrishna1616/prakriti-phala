@@ -50,14 +50,13 @@
     "stillLifeNote": "Reserved for real stoneware bowl, frosted glass jar, and fresh leaf photography."
   },
   "pour": {
-    "eyebrow": "Signature Pour Scroll",
-    "title": "The Pour Moment",
-    "subtitle": "Scroll gently to tilt the jar and release an illustrative botanical pour. Production studio photography and real product colour layers replace this prototype via the admin manifest.",
+    "eyebrow": "From the Atelier",
+    "scrollPrompt": "Scroll to pour",
+    "collectionLabel": "Traditional Podulu",
+    "subtitle": "Warm stoneware, measured craft, and traditional pantry textures prepared for the modern kitchen.",
     "skip": "Skip to products",
-    "prototypeBadge": "Illustrative Prototype Layers",
-    "fallbackBadge": "Static Fallback Active",
-    "sceneAlt": "Layered pour scene for {product}: frosted jar tilted over a handmade stoneware bowl with resting brass lid",
-    "sampleProductLabel": "Featured Pour Subject (Draft Preview)",
+    "previewNote": "Preview · Demo weight & price",
+    "sceneAlt": "Glass jar of {product} pouring fine botanical powder into a handmade ceramic bowl on a sunlit limestone counter",
     "sampleProductEn": "Munaga Podi",
     "sampleProductTe": "మునగ పొడి",
     "viewProduct": "View Product"

@@ -243,7 +243,7 @@ export function HeroSection() {
         <div className="mt-10 hidden sm:flex items-center gap-3 text-xs uppercase tracking-[0.14em] text-ivory-200/75">
           <span className="h-px w-10 bg-gold-500" aria-hidden="true" />
           <a
-            href="#pour-scroll-stage"
+            href="#categories"
             className={cn(
               "inline-flex items-center gap-1.5 hover:text-ivory-100 transition-colors"
             )}
@@ -254,8 +254,8 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Hand-torn paper edge transition into Pour Scroll stage */}
-      <TornPaperEdge fill="#2A4230" />
+      {/* Hand-torn paper edge transitioning directly into ivory CategoryShowcase */}
+      <TornPaperEdge fill="#F7F2E5" />
     </section>
   );
 }

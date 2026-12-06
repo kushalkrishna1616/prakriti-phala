@@ -1,6 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
 import { CatalogBrowser } from "@/components/catalogue/CatalogBrowser";
-import { getCatalogRepository } from "@/lib/catalog/repository";
+import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
+
+export const dynamic = "force-dynamic";
 
 export default async function SearchPage({
   params,
@@ -15,16 +17,23 @@ export default async function SearchPage({
   const initialQuery =
     typeof resolvedSearch.q === "string" ? resolvedSearch.q : "";
 
-  const repo = getCatalogRepository();
+  const repo = getServerCatalogRepository();
   const [products, facets] = await Promise.all([
-    repo.getProducts(),
-    repo.getFilterFacets(),
+    repo.getProducts().catch(() => []),
+    repo
+      .getFilterFacets()
+      .catch(() => ({
+        categories: [],
+        weightsGrams: [],
+        minPricePaise: 0,
+        maxPricePaise: 0,
+      })),
   ]);
 
   const introText =
     locale === "te"
-      ? "ఇంగ్లీష్ లేదా తెలుగు పేర్లతో అన్ని 17 డ్రాఫ్ట్ ఉత్పత్తులలో శోధించండి."
-      : "Search across all 17 draft varieties by English name, Telugu name, or category.";
+      ? "ఇంగ్లీష్ లేదా తెలుగు పేర్లతో ఉత్పత్తులలో శోధించండి."
+      : "Search across traditional Podulu and Palukulu varieties by English name, Telugu name, or category.";
 
   return (
     <CatalogBrowser

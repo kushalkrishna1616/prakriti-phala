@@ -1,20 +1,31 @@
 <svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Static fallback composite (Beat 4-5 final state for reduced motion & low-bandwidth) -->
-  <rect width="800" height="540" fill="#F7F2E5"/>
-  <line x1="40" y1="436" x2="760" y2="436" stroke="#DDD3BA" stroke-width="1"/>
-  <rect x="96" y="436" width="608" height="72" rx="8" fill="#EDE6D3" fill-opacity="0.7"/>
-  <ellipse cx="162" cy="436" rx="54" ry="8" fill="#39291F" fill-opacity="0.16"/>
-  <ellipse cx="490" cy="476" rx="134" ry="16" fill="#39291F" fill-opacity="0.22"/>
-  <rect x="116" y="408" width="92" height="22" rx="6" fill="#B88A44" stroke="#7A5726" stroke-width="1.4"/>
-  <ellipse cx="490" cy="388" rx="148" ry="30" fill="#4B3629" stroke="#39291F" stroke-width="1.6"/>
-  <path d="M376 394C406 364 446 312 490 312C534 312 574 364 604 394C572 406 532 411 490 411C448 411 408 406 376 394Z" fill="#C49A4E"/>
-  <path d="M328 212C356 238 416 296 472 374L502 382C450 296 382 232 344 210L328 212Z" fill="#C9A054"/>
+  <defs>
+    <radialGradient id="sBowlShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E140E" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#1E140E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sCeramicOuter" x1="350" y1="390" x2="630" y2="475" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A6E57"/>
+      <stop offset="50%" stop-color="#5A4637"/>
+      <stop offset="100%" stop-color="#2D1F17"/>
+    </linearGradient>
+    <radialGradient id="sMound" cx="44%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#DFB96E"/>
+      <stop offset="55%" stop-color="#BD9247"/>
+      <stop offset="100%" stop-color="#6A4D1E"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="164" cy="436" rx="56" ry="10" fill="url(#sBowlShadow)"/>
+  <ellipse cx="520" cy="476" rx="158" ry="24" fill="url(#sBowlShadow)"/>
+  <path d="M114 409H204V426C204 430 184 433 159 433C134 433 114 430 114 426V409Z" fill="#B88A44" stroke="#5C4015" stroke-width="0.9"/>
+  <ellipse cx="490" cy="388" rx="152" ry="33" fill="#4B3426"/>
+  <path d="M366 394C398 370 434 316 490 306C546 316 582 370 614 394C580 410 536 417 490 417C444 417 400 410 366 394Z" fill="url(#sMound)"/>
+  <path d="M326 212C362 246 420 302 470 378L508 386C456 296 388 232 346 208L326 212Z" fill="#C9A054" fill-opacity="0.9"/>
   <g transform="translate(330 210) rotate(112) translate(-330 -210)">
-    <rect x="224" y="210" width="106" height="214" rx="16" fill="#EDE6D3" fill-opacity="0.82" stroke="#345237" stroke-width="2.2"/>
-    <rect x="234" y="204" width="86" height="12" rx="4" fill="#F7F2E5" stroke="#345237" stroke-width="1.8"/>
-    <rect x="238" y="252" width="78" height="92" rx="7" fill="#F7F2E5" stroke="#B88A44" stroke-width="1.3"/>
-    <circle cx="277" cy="276" r="10" fill="#345237"/>
-    <line x1="252" y1="298" x2="302" y2="298" stroke="#345237" stroke-width="2" stroke-linecap="round"/>
+    <path d="M248 202H306V214C306 226 334 236 334 256V406C334 420 322 428 306 428H248C232 428 220 420 220 406V256C220 236 248 226 248 214V202Z" fill="#F7F2E5" fill-opacity="0.45" stroke="#4D3B2E" stroke-opacity="0.4" stroke-width="1.3"/>
+    <path d="M234 260C256 264 298 264 320 260V364C298 368 256 368 234 364V260Z" fill="#FAF6EC" stroke="#B88A44" stroke-width="1"/>
+    <circle cx="277" cy="288" r="11.5" fill="#345237"/>
+    <text x="277" y="317" text-anchor="middle" fill="#345237" font-family="Georgia, serif" font-size="11.5" font-weight="600">ప్రకృతి ఫల</text>
   </g>
-  <path d="M342 388C342 446 404 476 490 476C576 476 638 446 638 388C610 407 554 418 490 418C426 418 370 407 342 388Z" fill="#5A4637" stroke="#39291F" stroke-width="1.8"/>
+  <path d="M338 388C338 448 402 480 490 480C578 480 642 448 642 388C612 409 556 421 490 421C424 421 368 409 338 388Z" fill="url(#sCeramicOuter)"/>
 </svg>

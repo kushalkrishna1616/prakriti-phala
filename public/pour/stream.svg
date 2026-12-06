@@ -1,6 +1,15 @@
 <svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Organic powder stream falling from jar lip (332,212) into bowl center (488,386) -->
-  <path d="M328 212C356 238 416 296 472 374L502 382C450 296 382 232 344 210L328 212Z" fill="#C9A054"/>
-  <path d="M336 214C368 242 426 300 482 376L494 380C444 298 380 238 344 212L336 214Z" fill="#DFBC74" fill-opacity="0.72"/>
-  <path d="M332 216C360 248 410 308 468 380" stroke="#9B7532" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <defs>
+    <linearGradient id="streamCore" x1="336" y1="210" x2="492" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DFBA70"/>
+      <stop offset="50%" stop-color="#C3984B"/>
+      <stop offset="100%" stop-color="#9A7332"/>
+    </linearGradient>
+  </defs>
+  <!-- Continuous flowing stream from tilted jar mouth (334,212) into bowl center (490,384) -->
+  <path d="M326 212C362 246 420 302 470 378L508 386C456 296 388 232 346 208L326 212Z" fill="url(#streamCore)" fill-opacity="0.92"/>
+  <path d="M335 214C370 248 426 304 478 378L495 382C446 298 384 236 344 212L335 214Z" fill="#F0D494" fill-opacity="0.58"/>
+  <!-- Fine falling streak filaments -->
+  <path d="M342 224C378 260 426 314 468 378" stroke="#7A5726" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="5 7" stroke-linecap="round"/>
+  <path d="M356 232C394 270 442 322 496 384" stroke="#FFF4D4" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 8" stroke-linecap="round"/>
 </svg>

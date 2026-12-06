@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "mode": "illustrative-prototype",
-  "note": "Development-only layered SVG prototype assets. Swap URLs with admin-uploaded WebP/AVIF photography and optional 24-30 frame stream sprite sheet without modifying PourScroll animation logic.",
+  "version": "2.0.0",
+  "mode": "hybrid-atelier-scenography",
+  "note": "Photorealistic generated limestone & botanical backdrop (atelier-bg.webp) paired with transparent layered studio foreground assets. Drop in real transparent PNG/WebP studio product cutouts below without modifying PourScroll logic.",
   "sceneDimensions": {
     "width": 800,
     "height": 540
@@ -16,7 +16,7 @@
     "mobile": 350
   },
   "defaultAssets": {
-    "bg": "/pour/bg.svg",
+    "bg": "/pour/atelier-bg.webp",
     "shadow": "/pour/shadow.svg",
     "bowlBack": "/pour/bowl-back.svg",
     "heap": "/pour/heap.svg",

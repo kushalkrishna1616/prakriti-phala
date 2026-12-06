@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { PREVIEW_PRODUCTS } from "@/data/preview-catalogue";
 import {
   type CartLineInput,
   computeDemoCartSubtotalPaise,
@@ -23,6 +22,7 @@ interface ToastMessage {
 }
 
 interface StorePreviewContextValue {
+  catalogProducts: ProductRecord[];
   cartLines: CartLineInput[];
   cartItems: ResolvedCartItem[];
   wishlistIds: string[];
@@ -165,8 +165,10 @@ function getReduceMotionSnapshot(): boolean {
 
 export function StorePreviewProvider({
   children,
+  products = [],
 }: {
   children: React.ReactNode;
+  products?: ProductRecord[];
 }) {
   const [isCartOpen, setCartOpen] = React.useState(false);
   const [isWishlistOpen, setWishlistOpen] = React.useState(false);
@@ -387,11 +389,13 @@ export function StorePreviewProvider({
   );
 
   const cartItems = React.useMemo<ResolvedCartItem[]>(() => {
-    const productMap = new Map(PREVIEW_PRODUCTS.map((p) => [p.id, p]));
+    const productMap = new Map(products.map((p) => [p.id, p]));
     const resolved: ResolvedCartItem[] = [];
 
     for (const line of cartLines) {
-      const product = productMap.get(line.productId);
+      const product =
+        productMap.get(line.productId) ??
+        products.find((p) => p.slug === line.productId || p.id === line.productId);
       if (!product) continue;
       const variant = getVariantById(product, line.variantId);
       if (!variant) continue;
@@ -407,11 +411,11 @@ export function StorePreviewProvider({
     }
 
     return resolved;
-  }, [cartLines]);
+  }, [cartLines, products]);
 
   const demoSubtotalPaise = React.useMemo(
-    () => computeDemoCartSubtotalPaise(cartLines, PREVIEW_PRODUCTS),
-    [cartLines]
+    () => computeDemoCartSubtotalPaise(cartLines, products),
+    [cartLines, products]
   );
 
   const cartCount = React.useMemo(
@@ -421,6 +425,7 @@ export function StorePreviewProvider({
 
   const value = React.useMemo<StorePreviewContextValue>(
     () => ({
+      catalogProducts: products,
       cartLines,
       cartItems,
       wishlistIds,
@@ -448,6 +453,7 @@ export function StorePreviewProvider({
       showToast,
     }),
     [
+      products,
       cartLines,
       cartItems,
       wishlistIds,

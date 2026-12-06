@@ -1,7 +1,22 @@
 <svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Front stoneware bowl wall & rim so powder visually falls inside -->
-  <path d="M342 388C342 446 404 476 490 476C576 476 638 446 638 388C610 407 554 418 490 418C426 418 370 407 342 388Z" fill="#5A4637" stroke="#39291F" stroke-width="1.8"/>
-  <path d="M342 388C370 407 426 418 490 418C554 418 610 407 638 388" stroke="#B88A44" stroke-opacity="0.5" stroke-width="1.4"/>
-  <!-- Soft bowl highlight -->
-  <path d="M380 432C406 452 444 460 478 462" stroke="#EDE6D3" stroke-opacity="0.24" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="ceramicOuter" x1="350" y1="390" x2="630" y2="475" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A6E57"/>
+      <stop offset="32%" stop-color="#684F3C"/>
+      <stop offset="72%" stop-color="#433024"/>
+      <stop offset="100%" stop-color="#2D1F17"/>
+    </linearGradient>
+    <linearGradient id="rimHighlight" x1="342" y1="388" x2="638" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DECBB7" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#B89B82" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#5A4637" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <!-- Ceramic outer stoneware body -->
+  <path d="M338 388C338 448 402 480 490 480C578 480 642 448 642 388C612 409 556 421 490 421C424 421 368 409 338 388Z" fill="url(#ceramicOuter)"/>
+  <!-- Glaze specular sheen from left window light -->
+  <path d="M356 414C374 446 414 466 462 472" stroke="#F7F2E5" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"/>
+  <path d="M342 389C370 410 426 422 490 422C554 422 610 410 638 389" stroke="url(#rimHighlight)" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Foot ring -->
+  <path d="M432 476C450 481 530 481 548 476" stroke="#241811" stroke-width="3" stroke-linecap="round"/>
 </svg>

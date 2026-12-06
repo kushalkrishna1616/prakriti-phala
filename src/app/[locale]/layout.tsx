@@ -19,8 +19,10 @@ import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { WishlistDrawer } from "@/components/overlays/WishlistDrawer";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
 import { StorePreviewProvider } from "@/components/providers/StorePreviewProvider";
-import { getCatalogRepository } from "@/lib/catalog/repository";
+import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
 import { routing } from "@/lib/i18n/routing";
+
+export const dynamic = "force-dynamic";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -77,7 +79,15 @@ export default async function LocaleLayout({
 
   const [messages, products] = await Promise.all([
     getMessages(),
-    getCatalogRepository().getProducts(),
+    getServerCatalogRepository()
+      .getProducts()
+      .catch((err: unknown) => {
+        console.error(
+          "Layout catalog fetch failed:",
+          err instanceof Error ? err.message : "Unknown error"
+        );
+        return [];
+      }),
   ]);
 
   return (
@@ -88,7 +98,7 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col bg-ivory-100 text-brown-900">
         <NextIntlClientProvider messages={messages}>
-          <StorePreviewProvider>
+          <StorePreviewProvider products={products}>
             <a
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ivory-100 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brown-900"

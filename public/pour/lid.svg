@@ -1,5 +1,21 @@
 <svg width="800" height="540" viewBox="0 0 800 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Brushed brass lid resting beside the jar & bowl -->
-  <rect x="116" y="408" width="92" height="22" rx="6" fill="#B88A44" stroke="#7A5726" stroke-width="1.4"/>
-  <line x1="126" y1="414" x2="198" y2="414" stroke="#F7F2E5" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="brassBody" x1="112" y1="408" x2="206" y2="408" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7CC8A"/>
+      <stop offset="18%" stop-color="#C89B4F"/>
+      <stop offset="55%" stop-color="#9B712D"/>
+      <stop offset="88%" stop-color="#C4974C"/>
+      <stop offset="100%" stop-color="#704F1C"/>
+    </linearGradient>
+    <linearGradient id="brassTop" x1="114" y1="402" x2="204" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E5B6"/>
+      <stop offset="50%" stop-color="#C99D52"/>
+      <stop offset="100%" stop-color="#8C6425"/>
+    </linearGradient>
+  </defs>
+  <!-- Sculpted cylindrical brushed-brass screw lid resting on stone -->
+  <path d="M114 409H204V426C204 430 184 433 159 433C134 433 114 430 114 426V409Z" fill="url(#brassBody)" stroke="#5C4015" stroke-width="0.9"/>
+  <ellipse cx="159" cy="409" rx="45" ry="5.5" fill="url(#brassTop)" stroke="#704F1C" stroke-width="0.8"/>
+  <ellipse cx="159" cy="409" rx="37" ry="3.5" stroke="#FFF4D8" stroke-opacity="0.45" stroke-width="0.8"/>
+  <path d="M122 418C136 420.5 182 420.5 196 418" stroke="#4D3510" stroke-opacity="0.35" stroke-width="1"/>
 </svg>

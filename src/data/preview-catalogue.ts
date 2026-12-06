@@ -225,7 +225,7 @@ function buildDemoVariants(
   slug: string,
   basePaise: number
 ): ProductVariantRecord[] {
-  const skuPrefix = slug.replace(/-/g, "").slice(0, 6).toUpperCase();
+  const skuPrefix = slug.toUpperCase();
   return [
     {
       id: `${productId}-100g`,

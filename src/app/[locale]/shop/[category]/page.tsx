@@ -1,13 +1,10 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { CatalogBrowser } from "@/components/catalogue/CatalogBrowser";
-import { getCatalogRepository } from "@/lib/catalog/repository";
+import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
 import type { CategorySlug } from "@/lib/catalog/types";
 
-export async function generateStaticParams() {
-  const categories = await getCatalogRepository().getCategories();
-  return categories.map((cat) => ({ category: cat.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function CategoryPage({
   params,
@@ -17,16 +14,23 @@ export default async function CategoryPage({
   const { locale, category } = await params;
   setRequestLocale(locale);
 
-  const repo = getCatalogRepository();
-  const categoryRecord = await repo.getCategoryBySlug(category);
+  const repo = getServerCatalogRepository();
+  const categoryRecord = await repo.getCategoryBySlug(category).catch(() => null);
 
   if (!categoryRecord) {
     notFound();
   }
 
   const [products, facets] = await Promise.all([
-    repo.getProducts(),
-    repo.getFilterFacets(),
+    repo.getProducts().catch(() => []),
+    repo
+      .getFilterFacets()
+      .catch(() => ({
+        categories: [],
+        weightsGrams: [],
+        minPricePaise: 0,
+        maxPricePaise: 0,
+      })),
   ]);
 
   return (
