@@ -1,0 +1,340 @@
+"use client";
+
+import * as React from "react";
+import {
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { PrakritiLogo } from "@/components/brand/PrakritiLogo";
+import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { MegaMenu } from "@/components/layout/MegaMenu";
+import { useStorePreview } from "@/components/providers/StorePreviewProvider";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import type { ProductRecord } from "@/lib/catalog/types";
+import { cn } from "@/lib/utils";
+
+interface SiteHeaderProps {
+  products: ProductRecord[];
+}
+
+export function SiteHeader({ products }: SiteHeaderProps) {
+  const t = useTranslations("nav");
+  const tNotice = useTranslations("previewNotice");
+  const {
+    cartCount,
+    wishlistCount,
+    setCartOpen,
+    setWishlistOpen,
+    setSearchOpen,
+    showToast,
+  } = useStorePreview();
+
+  const [scrolled, setScrolled] = React.useState(false);
+  const [hidden, setHidden] = React.useState(false);
+  const [megaOpen, setMegaOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+
+  const lastScrollY = React.useRef(0);
+  const hoverTimer = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (y > 140 && y > lastScrollY.current + 6) {
+        setHidden(true);
+        setMegaOpen(false);
+      } else if (y < lastScrollY.current - 6 || y < 80) {
+        setHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMegaOpen(false);
+      }
+      if (
+        e.key === "/" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [setSearchOpen]);
+
+  const openMegaWithIntent = () => {
+    if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setMegaOpen(true), 120);
+  };
+
+  const closeMegaWithDelay = () => {
+    if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setMegaOpen(false), 140);
+  };
+
+  return (
+    <header
+      onMouseLeave={closeMegaWithDelay}
+      className={cn(
+        "sticky top-0 z-40 w-full bg-ivory-100/95 backdrop-blur-sm transition-transform duration-300",
+        scrolled ? "border-b border-ivory-300" : "border-b border-transparent",
+        hidden && !megaOpen ? "-translate-y-full" : "translate-y-0"
+      )}
+    >
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 sm:px-8 xl:px-12 h-16 md:h-[72px] lg:h-20">
+        {/* Left: Hamburger (mobile) / Logo (tablet & desktop) */}
+        <div className="flex items-center gap-2 lg:gap-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label={t("menu")}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 md:hidden cursor-pointer"
+          >
+            <Menu className="h-5 w-5 stroke-[1.5]" />
+          </button>
+
+          <a
+            href="#top"
+            className="hidden md:inline-flex items-center rounded-md py-1"
+            aria-label="Prakriti Phala Home"
+          >
+            <PrakritiLogo tone="forestOnIvory" />
+          </a>
+        </div>
+
+        {/* Mobile Centered Logo */}
+        <a
+          href="#top"
+          className="md:hidden inline-flex items-center"
+          aria-label="Prakriti Phala Home"
+        >
+          <PrakritiLogo tone="forestOnIvory" compact showSeal={false} />
+        </a>
+
+        {/* Desktop Centre Nav (>=1024px) */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden lg:flex items-center gap-7 text-sm font-medium text-brown-900"
+        >
+          <div
+            onMouseEnter={openMegaWithIntent}
+            className="relative flex items-center"
+          >
+            <button
+              type="button"
+              aria-expanded={megaOpen}
+              onClick={() => setMegaOpen((prev) => !prev)}
+              className="quiet-link-underline min-h-[44px] inline-flex items-center gap-1 px-1 hover:text-spice-600 cursor-pointer"
+            >
+              {t("shop")}
+            </button>
+          </div>
+          <a
+            href="#categories"
+            onClick={() => setMegaOpen(false)}
+            className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
+          >
+            {t("podulu")}
+          </a>
+          <a
+            href="#categories"
+            onClick={() => setMegaOpen(false)}
+            className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
+          >
+            {t("palukulu")}
+          </a>
+          <a
+            href="#our-story"
+            className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
+          >
+            {t("ourStory")}
+          </a>
+          <a
+            href="#faq"
+            className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
+          >
+            {t("faq")}
+          </a>
+        </nav>
+
+        {/* Right Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Search button (desktop + tablet) */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("search")}
+            className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+          >
+            <Search className="h-[18px] w-[18px] stroke-[1.5]" />
+          </button>
+
+          {/* Language Toggle (desktop) */}
+          <div className="hidden lg:block">
+            <LanguageToggle />
+          </div>
+
+          {/* Wishlist (desktop) */}
+          <button
+            type="button"
+            onClick={() => setWishlistOpen(true)}
+            aria-label={t("wishlist")}
+            className="relative hidden lg:inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+          >
+            <Heart className="h-[18px] w-[18px] stroke-[1.5]" />
+            {wishlistCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-forest-700 px-1 text-[10px] font-semibold text-ivory-100">
+                {wishlistCount}
+              </span>
+            )}
+          </button>
+
+          {/* Account (desktop — shows Phase 2 preview toast) */}
+          <button
+            type="button"
+            onClick={() => showToast(tNotice("accountToast"))}
+            aria-label={t("account")}
+            className="hidden lg:inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+          >
+            <User className="h-[18px] w-[18px] stroke-[1.5]" />
+          </button>
+
+          {/* Cart button (always accessible) */}
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            aria-label={t("cart")}
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+          >
+            <ShoppingBag className="h-[18px] w-[18px] stroke-[1.5]" />
+            {cartCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-spice-600 px-1 text-[10px] font-semibold text-ivory-100">
+                {cartCount}
+              </span>
+            )}
+          </button>
+
+          {/* Tablet Hamburger (640-1023px) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label={t("menu")}
+            className="hidden md:inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+          >
+            <Menu className="h-5 w-5 stroke-[1.5]" />
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop MegaMenu */}
+      <MegaMenu
+        open={megaOpen}
+        products={products}
+        onClose={() => setMegaOpen(false)}
+      />
+
+      {/* Mobile & Tablet Drawer Navigation */}
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="left" closeLabel={t("closeMenu")} className="p-6">
+          <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {t("featuredMenuCaption")}
+          </SheetDescription>
+
+          <div className="pr-10">
+            <PrakritiLogo tone="forestOnIvory" compact />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setSearchOpen(true);
+            }}
+            className="mt-6 flex h-12 w-full items-center gap-3 rounded-[8px] border border-ivory-300 bg-ivory-200 px-3.5 text-sm text-brown-700 cursor-pointer"
+          >
+            <Search className="h-4 w-4 stroke-[1.5]" />
+            <span>{t("searchPlaceholder")}</span>
+          </button>
+
+          <nav className="mt-6 flex flex-col divide-y divide-ivory-300">
+            <a
+              href="#categories"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("allPodulu")}
+            </a>
+            <a
+              href="#categories"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("allPalukulu")}
+            </a>
+            <a
+              href="#our-story"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("ourStory")}
+            </a>
+            <a
+              href="#faq"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+            >
+              {t("faq")}
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setWishlistOpen(true);
+              }}
+              className="py-3.5 text-left font-display text-lg font-medium text-brown-900 hover:text-spice-600 cursor-pointer"
+            >
+              {t("wishlist")} ({wishlistCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                showToast(tNotice("accountToast"));
+              }}
+              className="py-3.5 text-left font-display text-lg font-medium text-brown-900 hover:text-spice-600 cursor-pointer"
+            >
+              {t("account")}
+            </button>
+          </nav>
+
+          <div className="mt-auto pt-6 border-t border-ivory-300 flex items-center justify-between">
+            <span className="text-xs uppercase tracking-[0.12em] text-brown-700 font-semibold">
+              Language
+            </span>
+            <LanguageToggle />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </header>
+  );
+}

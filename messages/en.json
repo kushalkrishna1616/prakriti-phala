@@ -1,0 +1,213 @@
+{
+  "brand": {
+    "name": "Prakriti Phala",
+    "teluguName": "ప్రకృతి ఫల",
+    "tagline": "Traditional Indian Podulu & Palukulu"
+  },
+  "announcement": {
+    "text": "Free shipping above ₹[PLACEHOLDER]",
+    "dismiss": "Dismiss announcement"
+  },
+  "nav": {
+    "skipToMain": "Skip to main content",
+    "shop": "Shop",
+    "podulu": "Podulu",
+    "palukulu": "Palukulu",
+    "ourStory": "Our Story",
+    "faq": "FAQ",
+    "search": "Search",
+    "searchPlaceholder": "Search powders or flakes…",
+    "searchPreviewNotice": "Preview search over the 17 draft products",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "cart": "Cart",
+    "menu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "featuredInMenu": "Catalogue Preview",
+    "featuredMenuCaption": "All 17 items are staged as draft records pending brand pricing & photography.",
+    "allPodulu": "All Podulu (11)",
+    "allPalukulu": "All Palukulu (6)"
+  },
+  "mobileTab": {
+    "home": "Home",
+    "shop": "Shop",
+    "search": "Search",
+    "wishlist": "Wishlist",
+    "cart": "Cart"
+  },
+  "hero": {
+    "eyebrow": "Traditional Indian Podulu & Palukulu",
+    "headlineEn": "From the Kitchen of Tradition.",
+    "headlineTe": "సంప్రదాయ వంటింటి నుండి",
+    "subcopy": "Traditional Indian powders and dried flakes presented with calm precision. Catalogue pricing, weights, and photography are in preview while brand records are finalized.",
+    "shopPowders": "Shop Powders",
+    "shopFlakes": "Shop Flakes",
+    "scrollHint": "Scroll",
+    "stillLifeBadge": "Scenography Placeholder",
+    "stillLifeTitle": "Editorial Still-Life Composition",
+    "stillLifeNote": "Reserved for real stoneware bowl, frosted glass jar, and fresh leaf photography."
+  },
+  "pour": {
+    "eyebrow": "Signature Pour Scroll — Reserved Stage",
+    "title": "The Pour Moment",
+    "subtitle": "Reserved for the Phase 3 GSAP ScrollTrigger sequence: a jar tilts as you scroll, pouring a ribbon of powder into a stoneware bowl while product details settle beside it.",
+    "skip": "Skip to products",
+    "stageLabel": "Pour Scroll Stage [Phase 3 GSAP Target]",
+    "stageDetails": "Layered WebP/AVIF scene (bg, bowl-back, heap, 30-frame stream sprite, jar, lid, bowl-front) with matchMedia & reduced-motion fallback.",
+    "sampleProductLabel": "Featured Pour Subject (Draft Preview)",
+    "sampleProductEn": "Munaga Podi",
+    "sampleProductTe": "మునగ పొడి",
+    "weightPlaceholder": "Weight [PLACEHOLDER]",
+    "pricePlaceholder": "₹[PLACEHOLDER]"
+  },
+  "categories": {
+    "eyebrow": "Shop by Category",
+    "title": "Two Pantries, One Craft",
+    "subtitle": "Browse our foundational collections of finely ground powders and sun-dried flakes.",
+    "productCount": "{count} products",
+    "explore": "Explore",
+    "allChipsLabel": "Quick jump to any product in the preview catalogue",
+    "imagePlaceholder": "4:5 Editorial Scenography Placeholder"
+  },
+  "catalogue": {
+    "featuredEyebrow": "Curated Preview",
+    "featuredTitle": "Featured",
+    "featuredTelugu": "ఎంపిక చేసినవి",
+    "allEyebrow": "Complete Preview Catalogue",
+    "allTitle": "All 17 Traditional Varieties",
+    "allSubtitle": "Every item below is a draft preview record from the specification. No prices, stock counts, ingredients, or health claims are invented.",
+    "filterAll": "All (17)",
+    "filterPodulu": "Podulu (11)",
+    "filterPalukulu": "Palukulu (6)",
+    "draftBadge": "Placeholder",
+    "priceNotSet": "From ₹[PLACEHOLDER]",
+    "weightPlaceholder": "Weight [PLACEHOLDER]",
+    "quickAdd": "Preview Add",
+    "added": "Added",
+    "wishlistAdd": "Add {name} to wishlist",
+    "wishlistRemove": "Remove {name} from wishlist",
+    "photoPending": "Real Product Photo Pending",
+    "draftNote": "Draft — awaits brand price & photo"
+  },
+  "story": {
+    "eyebrow": "Our Story",
+    "title": "A Quiet Heritage Kitchen",
+    "imageLabel": "4:5 Brand Photography [PLACEHOLDER]",
+    "imageHint": "Reserved for real photography of hands and a stoneware bowl.",
+    "p1": "[PLACEHOLDER: Founder or family origin — 2–3 verified sentences to be supplied by the brand.]",
+    "p2": "[PLACEHOLDER: How products are prepared — only confirmed preparation facts will appear here.]",
+    "p3": "[PLACEHOLDER: Where ingredients are sourced — only confirmed origin details will appear here.]",
+    "quote": "[PLACEHOLDER: Confirmed brand note or heritage reflection — no fabricated quotes.]"
+  },
+  "reviews": {
+    "eyebrow": "Customer Reviews",
+    "title": "Verified Impressions",
+    "badge": "Placeholder layout: reviews will appear after verified purchases",
+    "emptyTitle": "Be the first to share your experience",
+    "emptyBody": "Only verified, purchase-linked reviews approved by the brand appear here. No reviews are fabricated prior to launch.",
+    "emptyAction": "Reviews open after launch"
+  },
+  "faq": {
+    "eyebrow": "Questions & Clarity",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Structural answers are ready; operational policy fields remain marked as placeholders until confirmed by the brand.",
+    "items": [
+      {
+        "q": "How do I choose a weight?",
+        "a": "Each product displays brand-configured weight chips (in grams) directly on its card and detail page. Selecting a weight updates the displayed price and cart selection. Exact pack weights will appear once set in the catalogue."
+      },
+      {
+        "q": "Do you deliver to my pincode?",
+        "a": "A 6-digit pincode serviceability check will verify delivery availability on product pages, the cart, and checkout once shipping zones are configured by the brand."
+      },
+      {
+        "q": "How long does delivery take?",
+        "a": "[PLACEHOLDER: Dispatch and delivery timelines to be confirmed by the brand before launch.]"
+      },
+      {
+        "q": "What is your return and refund policy?",
+        "a": "[PLACEHOLDER: Return, cancellation, and refund terms pending legal review and brand confirmation.]"
+      },
+      {
+        "q": "How should I store the product?",
+        "a": "[PLACEHOLDER: Brand to confirm product-specific storage guidance.]"
+      },
+      {
+        "q": "What is the shelf life?",
+        "a": "[PLACEHOLDER: Brand to confirm verified shelf life per variety.]"
+      },
+      {
+        "q": "What are the ingredients?",
+        "a": "Confirmed ingredient lists and allergen notes will be shown on each product's detail page once verified and published by the brand."
+      },
+      {
+        "q": "Is cash on delivery available?",
+        "a": "[PLACEHOLDER: Brand to confirm whether Cash on Delivery will be enabled alongside Razorpay online payments.]"
+      },
+      {
+        "q": "How do I track my order?",
+        "a": "Once live orders are enabled, registered customers can track status timelines in Account Orders, and guests can look up shipments using their order ID and email or phone."
+      }
+    ]
+  },
+  "footer": {
+    "description": "[PLACEHOLDER: One-line brand description to be approved by Prakriti Phala.]",
+    "socialNote": "Social channels [PLACEHOLDER URLs]",
+    "shopHeading": "Shop",
+    "allProducts": "All Products",
+    "helpHeading": "Help",
+    "trackOrder": "Track Order (Phase 4)",
+    "shipping": "Shipping [LEGAL REVIEW]",
+    "returns": "Returns [LEGAL REVIEW]",
+    "contact": "Contact [PLACEHOLDER]",
+    "companyHeading": "Company",
+    "terms": "Terms [LEGAL REVIEW]",
+    "privacy": "Privacy [LEGAL REVIEW]",
+    "refundPolicy": "Refund Policy [LEGAL REVIEW]",
+    "copyright": "© {year} Prakriti Phala",
+    "fssai": "FSSAI Lic. No. [PLACEHOLDER: only if held]",
+    "gstin": "GSTIN [PLACEHOLDER]",
+    "address": "Registered address [PLACEHOLDER]",
+    "paymentsLabel": "Planned payment methods (Razorpay — Phase 4):",
+    "paymentMethods": "UPI · Cards · Netbanking · Wallets",
+    "reduceMotion": "Reduce motion",
+    "reduceMotionOn": "On",
+    "reduceMotionOff": "Off"
+  },
+  "chat": {
+    "buttonLabel": "Open assistant",
+    "pillPrefix": "Ask",
+    "pillTelugu": "అడగండి",
+    "panelTitle": "Prakriti Phala Assistant",
+    "aiBadge": "AI assistant · UI Preview",
+    "close": "Close assistant",
+    "previewNotice": "Phase 1 UI Preview — Live Gemini grounding and store retrieval will connect in Phase 6. No live AI responses are generated yet.",
+    "welcome": "Namaskaram. This assistant panel is staged for English and Telugu support. In Phase 6, it will answer strictly from verified store records.",
+    "inputPlaceholder": "Ask about Podulu or Palukulu (preview)…",
+    "send": "Send",
+    "disclaimer": "AI assistant preview. Answers may contain errors; product facts will rely solely on verified brand fields.",
+    "previewReply": "Preview mode: \"{query}\" was received locally. Live Gemini search over products, FAQs, and policies is scheduled for Phase 6."
+  },
+  "cartDrawer": {
+    "title": "Preview Bag",
+    "subtitle": "Local browser preview — server pricing and checkout activate in Phase 4.",
+    "emptyTitle": "Your preview bag is empty",
+    "emptyBody": "Use Preview Add on any draft product card to inspect the drawer layout.",
+    "close": "Close bag",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "checkoutDisabled": "Checkout unlocks in Phase 4 (Razorpay)",
+    "priceNotice": "Draft items carry ₹[PLACEHOLDER] pricing until brand variants are published."
+  },
+  "wishlistDrawer": {
+    "title": "Saved Preview Items",
+    "subtitle": "Saved locally in this browser for Phase 1 preview.",
+    "emptyTitle": "No saved items yet",
+    "emptyBody": "Tap the heart on any product card to test the wishlist state.",
+    "close": "Close wishlist"
+  },
+  "previewNotice": {
+    "accountToast": "Account authentication (Auth.js) is scheduled for Phase 2.",
+    "phase1Badge": "Phase 1 Frontend Preview"
+  }
+}

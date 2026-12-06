@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-forest-100: #DCE4D8;
+  --color-forest-700: #345237;
+  --color-forest-800: #2A4230;
+
+  --color-ivory-100: #F7F2E5;
+  --color-ivory-200: #EDE6D3;
+  --color-ivory-300: #DDD3BA;
+
+  --color-gold-500: #B88A44;
+  --color-gold-ink: #7A5726;
+
+  --color-spice-600: #A43D29;
+  --color-spice-700: #8A3322;
+
+  --color-brown-700: #5A4637;
+  --color-brown-900: #39291F;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-te-serif: var(--font-noto-serif-telugu), serif;
+  --font-te-sans: var(--font-noto-sans-telugu), sans-serif;
+
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --radius-sm: 8px;
+
+  --shadow-lift: 0 12px 28px -14px rgba(57, 41, 31, 0.35);
+}
+
+:root {
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 560ms;
+  --te-line-multiplier: 1;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #F7F2E5;
+  color: #39291F;
+  font-family: var(--font-dm-sans), var(--font-noto-sans-telugu), system-ui, sans-serif;
+  line-height: 1.625;
+  overflow-x: clip;
+}
+
+/* Spec 1.3: Telugu runs are scaled ~0.92, never letter-spaced, and >= 1.7 line-height */
+[lang="te"],
+.te-run {
+  font-family: var(--font-noto-sans-telugu), var(--font-dm-sans), sans-serif;
+  letter-spacing: 0 !important;
+  line-height: calc(1.72 * var(--te-line-multiplier));
+  font-size: 0.92em;
+}
+
+.te-display {
+  font-family: var(--font-noto-serif-telugu), var(--font-fraunces), serif;
+  letter-spacing: 0 !important;
+  line-height: calc(1.7 * var(--te-line-multiplier));
+}
+
+html[data-locale="te"] {
+  --te-line-multiplier: 1.12;
+}
+
+/* Spec 12.2: Accessible focus ring (2px gold-ink + 2px offset) */
+*:focus-visible {
+  outline: 2px solid #7A5726;
+  outline-offset: 2px;
+}
+
+.dark-surface *:focus-visible {
+  outline-color: #F7F2E5;
+}
+
+/* Spec 1.4: Subtle paper grain overlay (<= 4% opacity) over ivory surfaces */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  z-index: 0;
+}
+
+.paper-grain > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Spec 2.3: Quiet button animated underline from left */
+.quiet-link-underline {
+  position: relative;
+}
+
+.quiet-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-calm);
+}
+
+.quiet-link-underline:hover::after,
+.quiet-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Spec 7.7: Reduced motion honoring OS preference + manual footer toggle */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Hide scrollbars cleanly for horizontal chip rail while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
