@@ -43,6 +43,7 @@ export function ProductDetailView({
   const t = useTranslations("pdp");
   const tCat = useTranslations("catalogue");
   const {
+    catalogCategories,
     wishlistIds,
     toggleWishlistPreview,
     addToCartPreview,
@@ -68,14 +69,14 @@ export function ProductDetailView({
       ? product.name.en
       : product.name.te ?? "[Telugu spelling to confirm]";
 
-  const categoryName =
-    product.categorySlug === "podulu"
-      ? locale === "te"
-        ? "పొడులు · Podulu"
-        : "Podulu"
-      : locale === "te"
-        ? "పలుకులు · Palukulu"
-        : "Palukulu";
+  const matchedCat = catalogCategories.find(
+    (c) => c.slug === product.categorySlug
+  );
+  const categoryName = matchedCat
+    ? locale === "te" && matchedCat.name.te
+      ? `${matchedCat.name.te} · ${matchedCat.name.en}`
+      : matchedCat.name.en
+    : product.categorySlug;
 
   const handleAddToCart = () => {
     if (!activeVariant) return;
@@ -132,7 +133,10 @@ export function ProductDetailView({
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-forest-700">
                   {categoryName}
                 </span>
-                <StockBadge stock={activeVariant?.stock ?? null} isDraft />
+                <StockBadge
+                  stock={activeVariant?.stock ?? null}
+                  isDraft={product.status !== "published"}
+                />
               </div>
 
               <div>
@@ -202,10 +206,19 @@ export function ProductDetailView({
                 <Button
                   type="button"
                   variant="primary"
+                  disabled={
+                    activeVariant !== null &&
+                    typeof activeVariant.stock === "number" &&
+                    activeVariant.stock <= 0
+                  }
                   onClick={handleAddToCart}
                   className="flex-1 min-w-[180px]"
                 >
-                  {justAdded ? (
+                  {activeVariant !== null &&
+                  typeof activeVariant.stock === "number" &&
+                  activeVariant.stock <= 0 ? (
+                    <span>Out of Stock</span>
+                  ) : justAdded ? (
                     <>
                       <Check className="h-4 w-4 stroke-[2]" />
                       <span>{tCat("added")}</span>

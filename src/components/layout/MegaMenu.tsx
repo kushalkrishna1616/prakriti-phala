@@ -5,23 +5,35 @@ import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/lib/i18n/navigation";
-import type { ProductRecord } from "@/lib/catalog/types";
+import type { CategoryRecord, ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
 interface MegaMenuProps {
   open: boolean;
   products: ProductRecord[];
+  categories?: CategoryRecord[];
   onClose: () => void;
 }
 
-export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
+export function MegaMenu({
+  open,
+  products,
+  categories = [],
+  onClose,
+}: MegaMenuProps) {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("nav");
 
   if (!open) return null;
 
-  const podulu = products.filter((p) => p.categorySlug === "podulu");
-  const palukulu = products.filter((p) => p.categorySlug === "palukulu");
+  const firstCat = categories[0];
+  const secondCat = categories[1];
+  const firstItems = firstCat
+    ? products.filter((p) => p.categorySlug === firstCat.slug)
+    : products.filter((p) => p.categorySlug === "podulu");
+  const secondItems = secondCat
+    ? products.filter((p) => p.categorySlug === secondCat.slug)
+    : products.filter((p) => p.categorySlug === "palukulu");
 
   return (
     <div
@@ -34,18 +46,18 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
         <div className="col-span-5">
           <div className="mb-3 flex items-baseline justify-between border-b border-gold-500/40 pb-2">
             <Link
-              href="/shop/podulu"
+              href={firstCat ? `/shop/${firstCat.slug}` : "/shop/podulu"}
               onClick={onClose}
               className="font-display text-lg font-semibold text-forest-700 hover:text-spice-600"
             >
-              {t("allPodulu")}
+              {firstCat ? `${firstCat.name.en} (${firstItems.length})` : t("allPodulu")}
             </Link>
             <span lang="te" className="te-run text-sm text-brown-700">
-              పొడులు
+              {firstCat?.name.te ?? "పొడులు"}
             </span>
           </div>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-            {podulu.map((item) => (
+            {firstItems.slice(0, 12).map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/product/${item.slug}`}
@@ -74,18 +86,18 @@ export function MegaMenu({ open, products, onClose }: MegaMenuProps) {
         <div className="col-span-4">
           <div className="mb-3 flex items-baseline justify-between border-b border-gold-500/40 pb-2">
             <Link
-              href="/shop/palukulu"
+              href={secondCat ? `/shop/${secondCat.slug}` : "/shop/palukulu"}
               onClick={onClose}
               className="font-display text-lg font-semibold text-forest-700 hover:text-spice-600"
             >
-              {t("allPalukulu")}
+              {secondCat ? `${secondCat.name.en} (${secondItems.length})` : t("allPalukulu")}
             </Link>
             <span lang="te" className="te-run text-sm text-brown-700">
-              పలుకులు
+              {secondCat?.name.te ?? "పలుకులు"}
             </span>
           </div>
           <ul className="space-y-1.5">
-            {palukulu.map((item) => (
+            {secondItems.slice(0, 8).map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/product/${item.slug}`}

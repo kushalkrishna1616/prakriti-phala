@@ -9,7 +9,11 @@ import {
   getDefaultVariant,
   getVariantById,
 } from "@/lib/catalog/pricing";
-import type { ProductRecord, ProductVariantRecord } from "@/lib/catalog/types";
+import type {
+  CategoryRecord,
+  ProductRecord,
+  ProductVariantRecord,
+} from "@/lib/catalog/types";
 
 export interface ResolvedCartItem {
   product: ProductRecord;
@@ -32,6 +36,7 @@ interface CartApiResponse {
 
 interface StorePreviewContextValue {
   catalogProducts: ProductRecord[];
+  catalogCategories: CategoryRecord[];
   currentUser: AuthenticatedAccount | null;
   cartLines: CartLineInput[];
   cartItems: ResolvedCartItem[];
@@ -227,12 +232,14 @@ function computeNextVariantLines(
 export function StorePreviewProvider({
   children,
   products = [],
+  categories = [],
   initialUser = null,
   initialServerCart = null,
   initialServerWishlist = null,
 }: {
   children: React.ReactNode;
   products?: ProductRecord[];
+  categories?: CategoryRecord[];
   initialUser?: AuthenticatedAccount | null;
   initialServerCart?: { lines: CartLineInput[]; subtotalPaise: number } | null;
   initialServerWishlist?: string[] | null;
@@ -691,6 +698,7 @@ export function StorePreviewProvider({
   const value = React.useMemo<StorePreviewContextValue>(
     () => ({
       catalogProducts: products,
+      catalogCategories: categories,
       currentUser,
       cartLines,
       cartItems,
@@ -721,6 +729,7 @@ export function StorePreviewProvider({
     }),
     [
       products,
+      categories,
       currentUser,
       cartLines,
       cartItems,

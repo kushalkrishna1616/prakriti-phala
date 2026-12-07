@@ -8,7 +8,7 @@ import {
   ShoppingBag,
   User,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PrakritiLogo } from "@/components/brand/PrakritiLogo";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { MegaMenu } from "@/components/layout/MegaMenu";
@@ -20,14 +20,16 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Link } from "@/lib/i18n/navigation";
-import type { ProductRecord } from "@/lib/catalog/types";
+import type { CategoryRecord, ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
 interface SiteHeaderProps {
   products: ProductRecord[];
+  categories?: CategoryRecord[];
 }
 
-export function SiteHeader({ products }: SiteHeaderProps) {
+export function SiteHeader({ products, categories = [] }: SiteHeaderProps) {
+  const locale = useLocale() as "en" | "te";
   const t = useTranslations("nav");
   const {
     currentUser,
@@ -152,20 +154,16 @@ export function SiteHeader({ products }: SiteHeaderProps) {
               {t("shop")}
             </button>
           </div>
-          <Link
-            href="/shop/podulu"
-            onClick={() => setMegaOpen(false)}
-            className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
-          >
-            {t("podulu")}
-          </Link>
-          <Link
-            href="/shop/palukulu"
-            onClick={() => setMegaOpen(false)}
-            className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
-          >
-            {t("palukulu")}
-          </Link>
+          {categories.slice(0, 4).map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/shop/${cat.slug}`}
+              onClick={() => setMegaOpen(false)}
+              className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
+            >
+              {locale === "te" && cat.name.te ? cat.name.te : cat.name.en}
+            </Link>
+          ))}
           <Link
             href="/#our-story"
             className="quiet-link-underline min-h-[44px] inline-flex items-center px-1 hover:text-spice-600"
@@ -252,6 +250,7 @@ export function SiteHeader({ products }: SiteHeaderProps) {
       <MegaMenu
         open={megaOpen}
         products={products}
+        categories={categories}
         onClose={() => setMegaOpen(false)}
       />
 
@@ -287,20 +286,16 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             >
               {t("allProducts")}
             </Link>
-            <Link
-              href="/shop/podulu"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
-            >
-              {t("allPodulu")}
-            </Link>
-            <Link
-              href="/shop/palukulu"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
-            >
-              {t("allPalukulu")}
-            </Link>
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/shop/${cat.slug}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-3.5 font-display text-lg font-medium text-brown-900 hover:text-spice-600"
+              >
+                {locale === "te" && cat.name.te ? cat.name.te : cat.name.en} ({cat.productCount})
+              </Link>
+            ))}
             <Link
               href="/wishlist"
               onClick={() => setMobileMenuOpen(false)}

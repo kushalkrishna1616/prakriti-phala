@@ -76,9 +76,19 @@ export function CartDrawer() {
                     <Link
                       href={`/product/${product.slug}`}
                       onClick={() => setCartOpen(false)}
-                      className="flex h-20 w-16 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-gold-500/70 bg-ivory-200 text-center text-[10px] font-semibold uppercase tracking-wider text-gold-ink"
+                      className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-gold-500/70 bg-ivory-200 text-center text-[10px] font-semibold uppercase tracking-wider text-gold-ink"
                     >
-                      Draft
+                      {product.media.find((m) => m.url)?.url ? (
+                        <img
+                          src={product.media.find((m) => m.url)!.url!}
+                          alt={product.name.en}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : product.status === "published" ? (
+                        "Photo"
+                      ) : (
+                        "Draft"
+                      )}
                     </Link>
 
                     <div className="flex-1 min-w-0 space-y-2">

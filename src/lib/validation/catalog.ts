@@ -12,7 +12,13 @@ export function sanitizeSearchQuery(raw: string): string {
     .slice(0, 80);
 }
 
-export const categorySlugSchema = z.enum(["podulu", "palukulu"]);
+export const categorySlugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(2)
+  .max(64)
+  .regex(/^[a-z0-9-]+$/, "Invalid category slug format");
 
 export const catalogSortSchema = z.enum([
   "featured",

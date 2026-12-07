@@ -17,9 +17,10 @@ const MediaSlotSchema = new Schema(
   {
     id: { type: String, required: true },
     url: { type: String, default: null },
+    publicId: { type: String, default: null },
     slot: {
       type: String,
-      enum: ["pouch_front", "bowl_loose", "lifestyle", "label_back"],
+      enum: ["pouch_front", "bowl_loose", "lifestyle", "label_back", "gallery"],
       required: true,
     },
     slotLabel: { type: NullableBilingualSchema, required: true },

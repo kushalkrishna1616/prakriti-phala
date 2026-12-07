@@ -23,7 +23,9 @@ import { getCurrentUser } from "@/lib/auth/rbac";
 import { getUserValidatedCart } from "@/lib/catalog/cart-service";
 import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
 import { getValidatedUserWishlist } from "@/lib/catalog/wishlist-service";
+import { connectToDatabase } from "@/lib/db/mongoose";
 import { routing } from "@/lib/i18n/routing";
+import { SettingModel } from "@/models/index";
 
 export const dynamic = "force-dynamic";
 
@@ -80,17 +82,17 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const [messages, products, initialUser] = await Promise.all([
+  const repo = getServerCatalogRepository();
+  const [messages, products, categories, initialUser, settingsDoc] = await Promise.all([
     getMessages(),
-    getServerCatalogRepository()
-      .getProducts()
-      .catch((err: unknown) => {
-        console.error(
-          "Layout catalog fetch failed:",
-          err instanceof Error ? err.message : "Unknown error"
-        );
-        return [];
-      }),
+    repo.getProducts().catch((err: unknown) => {
+      console.error(
+        "Layout catalog fetch failed:",
+        err instanceof Error ? err.message : "Unknown error"
+      );
+      return [];
+    }),
+    repo.getCategories().catch(() => []),
     getCurrentUser().catch((err: unknown) => {
       console.error(
         "Layout session fetch failed:",
@@ -98,7 +100,18 @@ export default async function LocaleLayout({
       );
       return null;
     }),
+    connectToDatabase()
+      .then(() => SettingModel.findOne({ key: "global" }).select("announcementBar").lean())
+      .catch(() => null),
   ]);
+
+  const announcement = settingsDoc?.announcementBar
+    ? {
+        enabled: Boolean(settingsDoc.announcementBar.enabled),
+        en: settingsDoc.announcementBar.en ?? "",
+        te: settingsDoc.announcementBar.te ?? "",
+      }
+    : null;
 
   const [initialServerCart, initialServerWishlist] = initialUser
     ? await Promise.all([
@@ -120,6 +133,7 @@ export default async function LocaleLayout({
           <StorePreviewProvider
             key={initialUser?.id ?? "guest"}
             products={products}
+            categories={categories}
             initialUser={initialUser}
             initialServerCart={initialServerCart}
             initialServerWishlist={initialServerWishlist}
@@ -131,8 +145,8 @@ export default async function LocaleLayout({
               Skip to main content
             </a>
 
-            <AnnouncementBar />
-            <SiteHeader products={products} />
+            <AnnouncementBar announcement={announcement} />
+            <SiteHeader products={products} categories={categories} />
 
             <main id="main-content" className="flex-1">
               {children}

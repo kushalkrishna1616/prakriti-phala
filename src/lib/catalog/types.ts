@@ -1,6 +1,6 @@
 export type ProductStatus = "draft" | "published" | "archived";
 
-export type CategorySlug = "podulu" | "palukulu";
+export type CategorySlug = string;
 
 export type CatalogSortOption =
   | "featured"
@@ -23,6 +23,7 @@ export interface CategoryRecord {
   sortOrder: number;
   visible: boolean;
   productCount: number;
+  image?: string | null;
   imagePlaceholderLabel: string;
 }
 
@@ -45,8 +46,9 @@ export interface ProductVariantRecord {
 export interface ProductMediaSlot {
   id: string;
   url: string | null;
+  publicId?: string | null;
   alt: BilingualText;
-  slot: "pouch_front" | "bowl_loose" | "lifestyle" | "label_back";
+  slot: "pouch_front" | "bowl_loose" | "lifestyle" | "label_back" | "gallery";
   slotLabel: BilingualText;
 }
 

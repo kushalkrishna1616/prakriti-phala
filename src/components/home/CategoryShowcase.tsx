@@ -60,9 +60,9 @@ export function CategoryShowcase({
                     isPodulu ? "bg-forest-800 text-ivory-100" : "bg-ivory-200 text-brown-900"
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 relative z-10">
                     <Badge variant={isPodulu ? "placeholderDark" : "placeholder"}>
-                      {t("imagePlaceholder")}
+                      {cat.image ? cat.name.en : t("imagePlaceholder")}
                     </Badge>
                     <span
                       className={cn(
@@ -74,9 +74,17 @@ export function CategoryShowcase({
                     </span>
                   </div>
 
-                  {/* Single-weight line illustration motif per Spec 1.5 */}
+                  {/* Uploaded Category Image OR Editorial Line Motif */}
                   <div className="my-auto flex items-center justify-center py-4 transition-transform duration-300 group-hover:scale-[1.03]">
-                    {isPodulu ? (
+                    {cat.image ? (
+                      <div className="relative h-48 w-full overflow-hidden rounded-[10px] border border-gold-500/30">
+                        <img
+                          src={cat.image}
+                          alt={cat.name.en}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : isPodulu ? (
                       <svg
                         viewBox="0 0 220 130"
                         fill="none"

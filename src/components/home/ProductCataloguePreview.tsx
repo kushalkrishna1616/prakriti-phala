@@ -5,16 +5,22 @@ import { useTranslations } from "next-intl";
 import { LeafDivider } from "@/components/brand/Ornaments";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Chip } from "@/components/ui/chip";
-import type { CategorySlug, ProductRecord } from "@/lib/catalog/types";
+import type {
+  CategoryRecord,
+  CategorySlug,
+  ProductRecord,
+} from "@/lib/catalog/types";
 
 interface ProductCataloguePreviewProps {
   featuredProducts: ProductRecord[];
   allProducts: ProductRecord[];
+  categories?: CategoryRecord[];
 }
 
 export function ProductCataloguePreview({
   featuredProducts,
   allProducts,
+  categories = [],
 }: ProductCataloguePreviewProps) {
   const t = useTranslations("catalogue");
   const [selectedCategory, setSelectedCategory] = React.useState<
@@ -87,7 +93,7 @@ export function ProductCataloguePreview({
               </p>
             </div>
 
-            {/* Category Filter Chips */}
+            {/* Category Filter Chips (Dynamic from Categories collection) */}
             <div
               role="group"
               aria-label="Filter preview catalogue by category"
@@ -97,20 +103,17 @@ export function ProductCataloguePreview({
                 selected={selectedCategory === "all"}
                 onClick={() => setSelectedCategory("all")}
               >
-                {t("filterAll")}
+                All ({allProducts.length})
               </Chip>
-              <Chip
-                selected={selectedCategory === "podulu"}
-                onClick={() => setSelectedCategory("podulu")}
-              >
-                {t("filterPodulu")}
-              </Chip>
-              <Chip
-                selected={selectedCategory === "palukulu"}
-                onClick={() => setSelectedCategory("palukulu")}
-              >
-                {t("filterPalukulu")}
-              </Chip>
+              {categories.map((cat) => (
+                <Chip
+                  key={cat.id}
+                  selected={selectedCategory === cat.slug}
+                  onClick={() => setSelectedCategory(cat.slug)}
+                >
+                  {cat.name.en} ({allProducts.filter((p) => p.categorySlug === cat.slug).length})
+                </Chip>
+              ))}
             </div>
           </div>
 

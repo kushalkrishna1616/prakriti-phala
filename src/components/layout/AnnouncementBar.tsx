@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 const SESSION_KEY = "pp_announcement_dismissed_v1";
 const EVENT_NAME = "pp-announcement-change";
@@ -20,7 +20,12 @@ function getSnapshot() {
   }
 }
 
-export function AnnouncementBar() {
+export function AnnouncementBar({
+  announcement,
+}: {
+  announcement?: { enabled: boolean; en: string; te: string } | null;
+}) {
+  const locale = useLocale() as "en" | "te";
   const t = useTranslations("announcement");
   const dismissed = React.useSyncExternalStore(
     subscribe,
@@ -28,7 +33,12 @@ export function AnnouncementBar() {
     () => false
   );
 
-  if (dismissed) return null;
+  if (dismissed || announcement?.enabled === false) return null;
+
+  const text =
+    locale === "te" && announcement?.te
+      ? announcement.te
+      : announcement?.en || t("text");
 
   const handleDismiss = () => {
     try {
@@ -41,7 +51,7 @@ export function AnnouncementBar() {
 
   return (
     <div className="dark-surface relative z-40 flex h-9 w-full items-center justify-center bg-forest-700 px-10 text-center text-[13px] text-ivory-100 border-b border-forest-800/40">
-      <p className="truncate font-normal tracking-wide">{t("text")}</p>
+      <p className="truncate font-normal tracking-wide">{text}</p>
       <button
         type="button"
         onClick={handleDismiss}

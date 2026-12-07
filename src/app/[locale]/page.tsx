@@ -36,6 +36,7 @@ export default async function HomePage({
         <ProductCataloguePreview
           featuredProducts={featuredProducts}
           allProducts={allProducts}
+          categories={categories}
         />
       </RevealSection>
       <RevealSection>

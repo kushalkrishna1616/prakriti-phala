@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import { isAllowlistedAdminEmail } from "./admin.ts";
 import { verifyPassword } from "./password.ts";
 import { connectToDatabase } from "../db/mongoose.ts";
 import { checkRateLimit, getClientIp } from "../security/ratelimit.ts";
@@ -132,16 +133,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
 
         const existing = await UserModel.findOne({ email: normalizedEmail });
+        const allowlistedVerifiedAdmin =
+          googleVerified && isAllowlistedAdminEmail(normalizedEmail);
+
         if (!existing) {
+          const assignedRole: UserRole = allowlistedVerifiedAdmin
+            ? "admin"
+            : "customer";
           const created = await UserModel.create({
             email: normalizedEmail,
             name: user.name?.trim() || normalizedEmail.split("@")[0] || "Customer",
-            role: "customer", // Always customer for new registrations
+            role: assignedRole,
             authProviders: ["google"],
             emailVerified: googleVerified ? new Date() : null,
           });
           user.id = String(created._id);
-          user.role = "customer";
+          user.role = assignedRole;
         } else {
           const updateOps: Record<string, unknown> = {};
           if (!existing.authProviders.includes("google")) {
@@ -150,11 +157,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!existing.emailVerified && googleVerified) {
             updateOps.emailVerified = new Date();
           }
+          if (
+            allowlistedVerifiedAdmin &&
+            existing.role !== "admin" &&
+            existing.role !== "owner"
+          ) {
+            updateOps.role = "admin";
+          }
           if (Object.keys(updateOps).length > 0) {
             await UserModel.updateOne({ _id: existing._id }, { $set: updateOps });
           }
           user.id = String(existing._id);
-          user.role = existing.role as UserRole;
+          user.role = (updateOps.role as UserRole | undefined) ?? (existing.role as UserRole);
         }
       }
       return true;

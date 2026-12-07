@@ -37,6 +37,7 @@ function mapCategoryDoc(doc: {
   slug: string;
   name: { en: string; te?: string | null; teReviewStatus?: string };
   intro: { en: string; te?: string | null; teReviewStatus?: string };
+  image?: string | null;
   sortOrder: number;
   visible: boolean;
   imagePlaceholderLabel?: string;
@@ -59,6 +60,7 @@ function mapCategoryDoc(doc: {
     sortOrder: doc.sortOrder,
     visible: doc.visible,
     productCount,
+    image: doc.image ?? null,
     imagePlaceholderLabel: doc.imagePlaceholderLabel ?? "",
   };
 }

@@ -25,6 +25,7 @@ export function ProductCard({
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("catalogue");
   const {
+    catalogCategories,
     wishlistIds,
     toggleWishlistPreview,
     addToCartPreview,
@@ -41,6 +42,12 @@ export function ProductCard({
 
   const activeVariant = getVariantById(product, selectedVariantId);
   const isWishlisted = wishlistIds.includes(product.id);
+  const primaryImageUrl =
+    product.media.find((m) => Boolean(m.url))?.url ?? null;
+  const isOutOfStock =
+    activeVariant !== null &&
+    typeof activeVariant.stock === "number" &&
+    activeVariant.stock <= 0;
 
   const primaryName =
     locale === "te" && product.name.te ? product.name.te : product.name.en;
@@ -49,14 +56,14 @@ export function ProductCard({
       ? product.name.en
       : product.name.te ?? "[Telugu spelling to confirm]";
 
-  const categoryLabel =
-    product.categorySlug === "podulu"
-      ? locale === "te"
-        ? "పొడులు"
-        : "Podulu"
-      : locale === "te"
-        ? "పలుకులు"
-        : "Palukulu";
+  const matchedCat = catalogCategories.find(
+    (c) => c.slug === product.categorySlug
+  );
+  const categoryLabel = matchedCat
+    ? locale === "te" && matchedCat.name.te
+      ? matchedCat.name.te
+      : matchedCat.name.en
+    : product.categorySlug;
 
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -109,47 +116,63 @@ export function ProductCard({
         <Link
           href={`/product/${product.slug}`}
           aria-label={product.name.en}
-          className="flex h-full w-full flex-col items-center justify-center p-3 text-center transition-transform duration-300 group-hover:scale-[1.03]"
+          className="flex h-full w-full flex-col items-center justify-center text-center transition-transform duration-300 group-hover:scale-[1.03]"
         >
-          <div className="flex flex-col items-center gap-2 px-1">
-            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-dashed border-gold-500/70 bg-ivory-100/85">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 32 32"
-                fill="none"
-                aria-hidden="true"
+          {primaryImageUrl ? (
+            <img
+              src={primaryImageUrl}
+              alt={product.name.en}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-2 p-3 px-1">
+              <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-dashed border-gold-500/70 bg-ivory-100/85">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M16 6C12.5 8 11.5 12 16 15C20.5 12 19.5 8 16 6Z"
+                    stroke="#345237"
+                    strokeWidth="1.4"
+                  />
+                  <path
+                    d="M7 18C8.5 23 11.8 25.5 16 25.5C20.2 25.5 23.5 23 25 18"
+                    stroke="#7A5726"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+              <span
+                lang="te"
+                className="te-display text-[15px] sm:text-[17px] font-semibold text-forest-700 leading-snug"
               >
-                <path
-                  d="M16 6C12.5 8 11.5 12 16 15C20.5 12 19.5 8 16 6Z"
-                  stroke="#345237"
-                  strokeWidth="1.4"
-                />
-                <path
-                  d="M7 18C8.5 23 11.8 25.5 16 25.5C20.2 25.5 23.5 23 25 18"
-                  stroke="#7A5726"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
+                {product.name.te ?? "—"}
+              </span>
+              <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-gold-ink">
+                {t("photoPending")}
+              </span>
             </div>
-            <span
-              lang="te"
-              className="te-display text-[15px] sm:text-[17px] font-semibold text-forest-700 leading-snug"
-            >
-              {product.name.te ?? "—"}
-            </span>
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-gold-ink">
-              {t("photoPending")}
-            </span>
-          </div>
+          )}
         </Link>
 
-        {/* Top Bar: Draft Badge & Wishlist + Quick View Buttons */}
+        {/* Top Bar: Status Badge & Wishlist + Quick View Buttons */}
         <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-1">
-          <Badge variant="placeholder" className="pointer-events-auto">
-            {t("draftBadge")}
-          </Badge>
+          {product.status !== "published" ? (
+            <Badge variant="placeholder" className="pointer-events-auto">
+              {t("draftBadge")}
+            </Badge>
+          ) : isOutOfStock ? (
+            <Badge variant="outOfStock" className="pointer-events-auto">
+              Out of Stock
+            </Badge>
+          ) : (
+            <span />
+          )}
 
           <div className="pointer-events-auto flex flex-col gap-1">
             <button
@@ -278,14 +301,19 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleAdd}
+              disabled={isOutOfStock}
               className={cn(
-                "w-full min-h-[44px] rounded-full px-3 text-xs font-semibold tracking-wide transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5",
-                justAdded
-                  ? "bg-forest-700 text-ivory-100"
-                  : "bg-spice-600 text-ivory-100 hover:bg-spice-700"
+                "w-full min-h-[44px] rounded-full px-3 text-xs font-semibold tracking-wide transition-colors inline-flex items-center justify-center gap-1.5",
+                isOutOfStock
+                  ? "bg-ivory-300 text-brown-700 cursor-not-allowed opacity-75"
+                  : justAdded
+                    ? "bg-forest-700 text-ivory-100 cursor-pointer"
+                    : "bg-spice-600 text-ivory-100 hover:bg-spice-700 cursor-pointer"
               )}
             >
-              {justAdded ? (
+              {isOutOfStock ? (
+                <span>Out of Stock</span>
+              ) : justAdded ? (
                 <>
                   <Check className="h-3.5 w-3.5 stroke-[2]" />
                   <span>{t("added")}</span>

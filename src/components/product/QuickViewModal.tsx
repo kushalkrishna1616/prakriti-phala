@@ -26,6 +26,7 @@ function QuickViewBody({
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("catalogue");
   const {
+    catalogCategories,
     wishlistIds,
     toggleWishlistPreview,
     addToCartPreview,
@@ -67,31 +68,52 @@ function QuickViewBody({
     <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
       {/* Left: 4:5 Placeholder Gallery + 4 Slot Thumbnails */}
       <div className="md:col-span-5 space-y-3">
-        <div className="relative aspect-[4/5] w-full rounded-[12px] border border-ivory-300 bg-ivory-200 p-4 flex flex-col justify-between text-center">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant="placeholder">{t("draftBadge")}</Badge>
-            <span className="text-[11px] uppercase tracking-[0.12em] text-brown-700">
-              {locale === "te"
-                ? activeSlot?.slotLabel.te
-                : activeSlot?.slotLabel.en}
-            </span>
-          </div>
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] border border-ivory-300 bg-ivory-200 flex flex-col justify-between text-center">
+          {activeSlot?.url ? (
+            <>
+              <img
+                src={activeSlot.url}
+                alt={activeSlot.alt.en || product.name.en}
+                className="h-full w-full object-cover"
+              />
+              {product.status !== "published" && (
+                <div className="absolute left-3 top-3">
+                  <Badge variant="placeholder">{t("draftBadge")}</Badge>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="flex h-full flex-col justify-between p-4">
+              <div className="flex items-center justify-between gap-2">
+                {product.status !== "published" ? (
+                  <Badge variant="placeholder">{t("draftBadge")}</Badge>
+                ) : (
+                  <span />
+                )}
+                <span className="text-[11px] uppercase tracking-[0.12em] text-brown-700">
+                  {locale === "te"
+                    ? activeSlot?.slotLabel.te
+                    : activeSlot?.slotLabel.en}
+                </span>
+              </div>
 
-          <div className="my-auto flex flex-col items-center gap-2 px-2">
-            <span
-              lang="te"
-              className="te-display text-2xl font-semibold text-forest-700"
-            >
-              {product.name.te ?? "—"}
-            </span>
-            <span className="text-xs uppercase tracking-[0.12em] text-gold-ink">
-              {t("photoPending")}
-            </span>
-          </div>
+              <div className="my-auto flex flex-col items-center gap-2 px-2">
+                <span
+                  lang="te"
+                  className="te-display text-2xl font-semibold text-forest-700"
+                >
+                  {product.name.te ?? "—"}
+                </span>
+                <span className="text-xs uppercase tracking-[0.12em] text-gold-ink">
+                  {t("photoPending")}
+                </span>
+              </div>
 
-          <span className="text-[11px] text-brown-700">
-            Slot {activeSlotIdx + 1} / {product.media.length}
-          </span>
+              <span className="text-[11px] text-brown-700">
+                Slot {activeSlotIdx + 1} / {product.media.length}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-4 gap-2">
@@ -118,11 +140,13 @@ function QuickViewBody({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-forest-700">
-              {product.categorySlug === "podulu"
-                ? "Podulu · పొడులు"
-                : "Palukulu · పలుకులు"}
+              {catalogCategories.find((c) => c.slug === product.categorySlug)
+                ?.name.en ?? product.categorySlug}
             </span>
-            <StockBadge stock={activeVariant?.stock ?? null} isDraft />
+            <StockBadge
+              stock={activeVariant?.stock ?? null}
+              isDraft={product.status !== "published"}
+            />
           </div>
 
           <div>
