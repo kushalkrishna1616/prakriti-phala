@@ -20,6 +20,7 @@ export function CartDrawer() {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("cartDrawer");
   const {
+    currentUser,
     cartItems,
     demoSubtotalPaise,
     isCartOpen,
@@ -37,7 +38,9 @@ export function CartDrawer() {
             {t("title")}
           </SheetTitle>
           <SheetDescription className="mt-1 text-xs text-brown-700">
-            {t("subtitle")}
+            {currentUser
+              ? "Synced to your account · Server-validated pricing (Checkout opens in Razorpay phase)."
+              : t("subtitle")}
           </SheetDescription>
         </div>
 

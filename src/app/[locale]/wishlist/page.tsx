@@ -11,7 +11,7 @@ import { Link } from "@/lib/i18n/navigation";
 
 export default function WishlistPage() {
   const t = useTranslations("wishlistPage");
-  const { wishlistIds, catalogProducts } = useStorePreview();
+  const { currentUser, wishlistIds, catalogProducts } = useStorePreview();
 
   const savedProducts = catalogProducts.filter((p) =>
     wishlistIds.includes(p.id)
@@ -21,7 +21,9 @@ export default function WishlistPage() {
     <div className="bg-ivory-100 py-10 sm:py-16">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8 xl:px-12">
         <div className="border-b border-ivory-300 pb-6 space-y-2">
-          <Badge variant="placeholder">{t("previewBadge")}</Badge>
+          <Badge variant={currentUser ? "forest" : "placeholder"}>
+            {currentUser ? "Synced Account Wishlist" : t("previewBadge")}
+          </Badge>
           <h1 className="font-display text-3xl sm:text-4xl font-medium text-brown-900">
             {t("title")}
           </h1>

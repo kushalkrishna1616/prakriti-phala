@@ -24,7 +24,7 @@ const UserSchema = new Schema(
       lowercase: true,
       trim: true,
     },
-    passwordHash: { type: String, default: null },
+    passwordHash: { type: String, default: null, select: false },
     name: { type: String, trim: true, default: "" },
     phone: { type: String, trim: true, default: null },
     role: {
@@ -34,7 +34,13 @@ const UserSchema = new Schema(
       required: true,
       index: true,
     },
+    authProviders: {
+      type: [String],
+      default: ["credentials"],
+    },
     emailVerified: { type: Date, default: null },
+    failedLoginAttempts: { type: Number, default: 0, min: 0 },
+    lockedUntil: { type: Date, default: null },
     addresses: { type: [AddressSchema], default: [] },
   },
   { timestamps: true, collection: "users" }

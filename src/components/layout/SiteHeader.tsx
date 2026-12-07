@@ -29,14 +29,13 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ products }: SiteHeaderProps) {
   const t = useTranslations("nav");
-  const tNotice = useTranslations("previewNotice");
   const {
+    currentUser,
     cartCount,
     wishlistCount,
     setCartOpen,
     setWishlistOpen,
     setSearchOpen,
-    showToast,
   } = useStorePreview();
 
   const [scrolled, setScrolled] = React.useState(false);
@@ -210,14 +209,19 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => showToast(tNotice("accountToast"))}
-            aria-label={t("account")}
-            className="hidden lg:inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
+          <Link
+            href={currentUser ? "/account" : "/login"}
+            aria-label={currentUser ? currentUser.name || t("account") : t("account")}
+            className="relative hidden lg:inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-900 hover:bg-ivory-200 cursor-pointer"
           >
             <User className="h-[18px] w-[18px] stroke-[1.5]" />
-          </button>
+            {currentUser && (
+              <span
+                aria-hidden="true"
+                className="absolute right-2 top-2 h-2 w-2 rounded-full bg-forest-700"
+              />
+            )}
+          </Link>
 
           <button
             type="button"
@@ -325,16 +329,15 @@ export function SiteHeader({ products }: SiteHeaderProps) {
             >
               {t("faq")}
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                showToast(tNotice("accountToast"));
-              }}
-              className="py-3.5 text-left font-display text-lg font-medium text-brown-900 hover:text-spice-600 cursor-pointer"
+            <Link
+              href={currentUser ? "/account" : "/login"}
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 text-left font-display text-lg font-medium text-brown-900 hover:text-spice-600"
             >
-              {t("account")}
-            </button>
+              {currentUser
+                ? `${t("account")} · ${currentUser.name || currentUser.email}`
+                : t("account")}
+            </Link>
           </nav>
 
           <div className="mt-auto pt-6 border-t border-ivory-300 flex items-center justify-between">

@@ -1,4 +1,5 @@
 export { AuditLogModel, type AuditLogDoc } from "./AuditLog.ts";
+export { AuthTokenModel, type AuthTokenDoc } from "./AuthToken.ts";
 export { CartModel, type CartDoc } from "./Cart.ts";
 export { CategoryModel, type CategoryDoc } from "./Category.ts";
 export { OrderModel, type OrderDoc } from "./Order.ts";

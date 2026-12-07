@@ -19,7 +19,10 @@ import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { WishlistDrawer } from "@/components/overlays/WishlistDrawer";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
 import { StorePreviewProvider } from "@/components/providers/StorePreviewProvider";
+import { getCurrentUser } from "@/lib/auth/rbac";
+import { getUserValidatedCart } from "@/lib/catalog/cart-service";
 import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
+import { getValidatedUserWishlist } from "@/lib/catalog/wishlist-service";
 import { routing } from "@/lib/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -77,7 +80,7 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const [messages, products] = await Promise.all([
+  const [messages, products, initialUser] = await Promise.all([
     getMessages(),
     getServerCatalogRepository()
       .getProducts()
@@ -88,7 +91,23 @@ export default async function LocaleLayout({
         );
         return [];
       }),
+    getCurrentUser().catch((err: unknown) => {
+      console.error(
+        "Layout session fetch failed:",
+        err instanceof Error ? err.message : "Unknown error"
+      );
+      return null;
+    }),
   ]);
+
+  const [initialServerCart, initialServerWishlist] = initialUser
+    ? await Promise.all([
+        getUserValidatedCart(initialUser.id)
+          .then((cart) => ({ lines: cart.lines, subtotalPaise: cart.subtotalPaise }))
+          .catch(() => null),
+        getValidatedUserWishlist(initialUser.id).catch(() => null),
+      ])
+    : [null, null];
 
   return (
     <html
@@ -98,7 +117,13 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col bg-ivory-100 text-brown-900">
         <NextIntlClientProvider messages={messages}>
-          <StorePreviewProvider products={products}>
+          <StorePreviewProvider
+            key={initialUser?.id ?? "guest"}
+            products={products}
+            initialUser={initialUser}
+            initialServerCart={initialServerCart}
+            initialServerWishlist={initialServerWishlist}
+          >
             <a
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ivory-100 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brown-900"

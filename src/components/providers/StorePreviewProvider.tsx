@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { signOut } from "next-auth/react";
+import type { AuthenticatedAccount } from "@/lib/auth/rbac";
 import {
   type CartLineInput,
   computeDemoCartSubtotalPaise,
@@ -21,8 +23,16 @@ interface ToastMessage {
   text: string;
 }
 
+interface CartApiResponse {
+  lines?: CartLineInput[];
+  subtotalPaise?: number;
+  notices?: Array<{ message: string }>;
+  error?: string;
+}
+
 interface StorePreviewContextValue {
   catalogProducts: ProductRecord[];
+  currentUser: AuthenticatedAccount | null;
   cartLines: CartLineInput[];
   cartItems: ResolvedCartItem[];
   wishlistIds: string[];
@@ -60,6 +70,7 @@ interface StorePreviewContextValue {
   clearCartPreview: () => void;
   toggleWishlistPreview: (productId: string, feedbackText: string) => void;
   moveWishlistToCart: (product: ProductRecord, feedbackText: string) => void;
+  logoutAccount: () => Promise<void>;
   showToast: (text: string) => void;
 }
 
@@ -163,13 +174,82 @@ function getReduceMotionSnapshot(): boolean {
   }
 }
 
+function computeNextAddLines(
+  current: CartLineInput[],
+  productId: string,
+  variantId: string,
+  safeDelta: number
+): CartLineInput[] {
+  const existing = current.find(
+    (line) => line.productId === productId && line.variantId === variantId
+  );
+  return existing
+    ? current.map((line) =>
+      line.productId === productId && line.variantId === variantId
+        ? { ...line, quantity: Math.min(10, line.quantity + safeDelta) }
+        : line
+    )
+    : [...current, { productId, variantId, quantity: safeDelta }];
+}
+
+function computeNextVariantLines(
+  current: CartLineInput[],
+  productId: string,
+  oldVariantId: string,
+  newVariantId: string
+): CartLineInput[] {
+  const oldLine = current.find(
+    (l) => l.productId === productId && l.variantId === oldVariantId
+  );
+  if (!oldLine) return current;
+
+  const duplicateTarget = current.find(
+    (l) => l.productId === productId && l.variantId === newVariantId
+  );
+
+  return duplicateTarget
+    ? current
+      .filter(
+        (l) => !(l.productId === productId && l.variantId === oldVariantId)
+      )
+      .map((l) =>
+        l.productId === productId && l.variantId === newVariantId
+          ? { ...l, quantity: Math.min(10, l.quantity + oldLine.quantity) }
+          : l
+      )
+    : current.map((l) =>
+      l.productId === productId && l.variantId === oldVariantId
+        ? { ...l, variantId: newVariantId }
+        : l
+    );
+}
+
 export function StorePreviewProvider({
   children,
   products = [],
+  initialUser = null,
+  initialServerCart = null,
+  initialServerWishlist = null,
 }: {
   children: React.ReactNode;
   products?: ProductRecord[];
+  initialUser?: AuthenticatedAccount | null;
+  initialServerCart?: { lines: CartLineInput[]; subtotalPaise: number } | null;
+  initialServerWishlist?: string[] | null;
 }) {
+  const [signedOut, setSignedOut] = React.useState(false);
+  const currentUser = signedOut ? null : initialUser;
+
+  const [serverCartLines, setServerCartLines] = React.useState<CartLineInput[]>(
+    initialServerCart?.lines ?? EMPTY_CART
+  );
+  const [serverSubtotalPaise, setServerSubtotalPaise] = React.useState<
+    number | null
+  >(initialServerCart?.subtotalPaise ?? null);
+  const [serverWishlistIds, setServerWishlistIds] = React.useState<string[]>(
+    initialServerWishlist ?? EMPTY_WISHLIST
+  );
+
   const [isCartOpen, setCartOpen] = React.useState(false);
   const [isWishlistOpen, setWishlistOpen] = React.useState(false);
   const [isSearchOpen, setSearchOpen] = React.useState(false);
@@ -177,13 +257,13 @@ export function StorePreviewProvider({
     React.useState<ProductRecord | null>(null);
   const [toast, setToast] = React.useState<ToastMessage | null>(null);
 
-  const cartLines = React.useSyncExternalStore(
+  const guestCartLines = React.useSyncExternalStore(
     subscribeStorage,
     getCartSnapshot,
     () => EMPTY_CART
   );
 
-  const wishlistIds = React.useSyncExternalStore(
+  const guestWishlistIds = React.useSyncExternalStore(
     subscribeStorage,
     getWishlistSnapshot,
     () => EMPTY_WISHLIST
@@ -195,12 +275,6 @@ export function StorePreviewProvider({
     () => false
   );
 
-  React.useEffect(() => {
-    document.documentElement.dataset.reduceMotion = reduceMotion
-      ? "true"
-      : "false";
-  }, [reduceMotion]);
-
   const showToast = React.useCallback((text: string) => {
     const id = Date.now();
     setToast({ id, text });
@@ -208,6 +282,106 @@ export function StorePreviewProvider({
       setToast((current) => (current?.id === id ? null : current));
     }, 3600);
   }, []);
+
+  // Merge any guest localStorage cart/wishlist cleanly into MongoDB on sign-in
+  const lastSyncedUserIdRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    const userId = currentUser?.id ?? null;
+    if (!userId) {
+      lastSyncedUserIdRef.current = null;
+      return;
+    }
+
+    const guestCart = getCartSnapshot();
+    const guestWishlist = getWishlistSnapshot();
+    const alreadySyncedThisSession = lastSyncedUserIdRef.current === userId;
+
+    if (alreadySyncedThisSession && guestCart.length === 0 && guestWishlist.length === 0) {
+      return;
+    }
+
+    lastSyncedUserIdRef.current = userId;
+    let cancelled = false;
+
+    async function syncGuestDataOnLogin() {
+      if (guestCart.length > 0) {
+        try {
+          const res = await fetch("/api/cart/merge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lines: guestCart }),
+          });
+          if (res.ok && !cancelled) {
+            const data = (await res.json()) as CartApiResponse;
+            writeCartSnapshot([]);
+            if (Array.isArray(data.lines)) {
+              setServerCartLines(data.lines);
+            }
+            if (typeof data.subtotalPaise === "number") {
+              setServerSubtotalPaise(data.subtotalPaise);
+            }
+            if (data.notices && data.notices.length > 0) {
+              showToast(data.notices[0].message);
+            }
+          }
+        } catch {
+          // Leave guest storage intact to retry next mount
+        }
+      }
+
+      if (guestWishlist.length > 0) {
+        try {
+          const res = await fetch("/api/wishlist/merge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ productIds: guestWishlist }),
+          });
+          if (res.ok && !cancelled) {
+            const data = (await res.json()) as { productIds?: string[] };
+            writeWishlistSnapshot([]);
+            if (Array.isArray(data.productIds)) {
+              setServerWishlistIds(data.productIds);
+            }
+          }
+        } catch {
+          // Leave guest storage intact to retry next mount
+        }
+      }
+    }
+
+    void syncGuestDataOnLogin();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.id, showToast]);
+
+  React.useEffect(() => {
+    document.documentElement.dataset.reduceMotion = reduceMotion
+      ? "true"
+      : "false";
+  }, [reduceMotion]);
+
+  const applyServerCartResponse = React.useCallback(
+    async (res: Response) => {
+      const data = (await res.json()) as CartApiResponse;
+      if (!res.ok) {
+        showToast(data.error ?? "Unable to update bag.");
+        return;
+      }
+      if (Array.isArray(data.lines)) {
+        setServerCartLines(data.lines);
+      }
+      if (typeof data.subtotalPaise === "number") {
+        setServerSubtotalPaise(data.subtotalPaise);
+      }
+      if (data.notices && data.notices.length > 0) {
+        showToast(data.notices[0].message);
+      }
+    },
+    [showToast]
+  );
 
   const toggleReduceMotion = React.useCallback(() => {
     const next = !getReduceMotionSnapshot();
@@ -238,108 +412,179 @@ export function StorePreviewProvider({
         getVariantById(product, variantId) ?? getDefaultVariant(product);
       if (!targetVariant) return;
 
-      const current = getCartSnapshot();
-      const existing = current.find(
-        (line) =>
-          line.productId === product.id && line.variantId === targetVariant.id
-      );
-
       const safeDelta = Math.max(1, Math.min(10, Math.floor(quantity)));
-      const next = existing
-        ? current.map((line) =>
-            line.productId === product.id && line.variantId === targetVariant.id
-              ? { ...line, quantity: Math.min(10, line.quantity + safeDelta) }
-              : line
-          )
-        : [
-            ...current,
-            {
-              productId: product.id,
-              variantId: targetVariant.id,
-              quantity: safeDelta,
-            },
-          ];
 
+      if (currentUser) {
+        setServerCartLines((prev) =>
+          computeNextAddLines(prev, product.id, targetVariant.id, safeDelta)
+        );
+        showToast(feedbackText);
+        void fetch("/api/cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: product.id,
+            variantId: targetVariant.id,
+            quantity: safeDelta,
+          }),
+        })
+          .then(applyServerCartResponse)
+          .catch(() => showToast("Unable to sync bag with server."));
+        return;
+      }
+
+      const next = computeNextAddLines(
+        getCartSnapshot(),
+        product.id,
+        targetVariant.id,
+        safeDelta
+      );
       writeCartSnapshot(next);
       showToast(feedbackText);
     },
-    [showToast]
+    [currentUser, applyServerCartResponse, showToast]
   );
 
   const updateCartQuantity = React.useCallback(
     (productId: string, variantId: string, delta: number) => {
+      if (currentUser) {
+        const currentLine = serverCartLines.find(
+          (l) => l.productId === productId && l.variantId === variantId
+        );
+        if (!currentLine) return;
+        const nextQty = Math.max(0, Math.min(10, currentLine.quantity + delta));
+
+        setServerCartLines((prev) =>
+          prev
+            .map((l) =>
+              l.productId === productId && l.variantId === variantId
+                ? { ...l, quantity: nextQty }
+                : l
+            )
+            .filter((l) => l.quantity > 0)
+        );
+
+        void fetch("/api/cart", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId, variantId, quantity: nextQty }),
+        })
+          .then(applyServerCartResponse)
+          .catch(() => showToast("Unable to update bag quantity."));
+        return;
+      }
+
       const current = getCartSnapshot();
       const next = current
         .map((line) =>
           line.productId === productId && line.variantId === variantId
             ? {
-                ...line,
-                quantity: Math.max(0, Math.min(10, line.quantity + delta)),
-              }
+              ...line,
+              quantity: Math.max(0, Math.min(10, line.quantity + delta)),
+            }
             : line
         )
         .filter((line) => line.quantity > 0);
       writeCartSnapshot(next);
     },
-    []
+    [currentUser, serverCartLines, applyServerCartResponse, showToast]
   );
 
   const updateCartVariant = React.useCallback(
     (productId: string, oldVariantId: string, newVariantId: string) => {
       if (oldVariantId === newVariantId) return;
-      const current = getCartSnapshot();
-      const oldLine = current.find(
-        (l) => l.productId === productId && l.variantId === oldVariantId
+
+      if (currentUser) {
+        setServerCartLines((prev) =>
+          computeNextVariantLines(prev, productId, oldVariantId, newVariantId)
+        );
+        void fetch("/api/cart", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId,
+            variantId: oldVariantId,
+            newVariantId,
+          }),
+        })
+          .then(applyServerCartResponse)
+          .catch(() => showToast("Unable to update weight variant."));
+        return;
+      }
+
+      const next = computeNextVariantLines(
+        getCartSnapshot(),
+        productId,
+        oldVariantId,
+        newVariantId
       );
-      if (!oldLine) return;
-
-      const duplicateTarget = current.find(
-        (l) => l.productId === productId && l.variantId === newVariantId
-      );
-
-      const next = duplicateTarget
-        ? current
-            .filter(
-              (l) =>
-                !(l.productId === productId && l.variantId === oldVariantId)
-            )
-            .map((l) =>
-              l.productId === productId && l.variantId === newVariantId
-                ? {
-                    ...l,
-                    quantity: Math.min(10, l.quantity + oldLine.quantity),
-                  }
-                : l
-            )
-        : current.map((l) =>
-            l.productId === productId && l.variantId === oldVariantId
-              ? { ...l, variantId: newVariantId }
-              : l
-          );
-
       writeCartSnapshot(next);
     },
-    []
+    [currentUser, applyServerCartResponse, showToast]
   );
 
   const removeFromCartPreview = React.useCallback(
     (productId: string, variantId: string) => {
-      const current = getCartSnapshot();
-      const next = current.filter(
+      if (currentUser) {
+        setServerCartLines((prev) =>
+          prev.filter(
+            (l) => !(l.productId === productId && l.variantId === variantId)
+          )
+        );
+        const query = new URLSearchParams({ productId, variantId }).toString();
+        void fetch(`/api/cart?${query}`, { method: "DELETE" })
+          .then(applyServerCartResponse)
+          .catch(() => showToast("Unable to remove item."));
+        return;
+      }
+
+      const next = getCartSnapshot().filter(
         (line) =>
           !(line.productId === productId && line.variantId === variantId)
       );
       writeCartSnapshot(next);
     },
-    []
+    [currentUser, applyServerCartResponse, showToast]
   );
 
   const clearCartPreview = React.useCallback(() => {
+    if (currentUser) {
+      setServerCartLines([]);
+      setServerSubtotalPaise(0);
+      void fetch("/api/cart", { method: "DELETE" })
+        .then(applyServerCartResponse)
+        .catch(() => showToast("Unable to clear bag."));
+      return;
+    }
+
     writeCartSnapshot([]);
-  }, []);
+  }, [currentUser, applyServerCartResponse, showToast]);
 
   const toggleWishlistPreview = React.useCallback(
     (productId: string, feedbackText: string) => {
+      if (currentUser) {
+        setServerWishlistIds((prev) =>
+          prev.includes(productId)
+            ? prev.filter((id) => id !== productId)
+            : [...prev, productId]
+        );
+        showToast(feedbackText);
+        void fetch("/api/wishlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId }),
+        })
+          .then(async (res) => {
+            if (!res.ok) return;
+            const data = (await res.json()) as { productIds?: string[] };
+            if (Array.isArray(data.productIds)) {
+              setServerWishlistIds(data.productIds);
+            }
+          })
+          .catch(() => showToast("Unable to sync wishlist."));
+        return;
+      }
+
       const current = getWishlistSnapshot();
       const exists = current.includes(productId);
       const next = exists
@@ -348,32 +593,38 @@ export function StorePreviewProvider({
       writeWishlistSnapshot(next);
       showToast(feedbackText);
     },
-    [showToast]
+    [currentUser, showToast]
   );
 
   const moveWishlistToCart = React.useCallback(
     (product: ProductRecord, feedbackText: string) => {
       const defaultVariant = getDefaultVariant(product);
+
+      if (currentUser) {
+        if (defaultVariant) {
+          addToCartPreview(product, feedbackText, defaultVariant.id, 1);
+        }
+        setServerWishlistIds((prev) => prev.filter((id) => id !== product.id));
+        const query = new URLSearchParams({ productId: product.id }).toString();
+        void fetch(`/api/wishlist?${query}`, { method: "DELETE" })
+          .then(async (res) => {
+            if (!res.ok) return;
+            const data = (await res.json()) as { productIds?: string[] };
+            if (Array.isArray(data.productIds)) {
+              setServerWishlistIds(data.productIds);
+            }
+          })
+          .catch(() => showToast("Unable to update wishlist."));
+        return;
+      }
+
       if (defaultVariant) {
-        const currentCart = getCartSnapshot();
-        const existing = currentCart.find(
-          (l) =>
-            l.productId === product.id && l.variantId === defaultVariant.id
+        const nextCart = computeNextAddLines(
+          getCartSnapshot(),
+          product.id,
+          defaultVariant.id,
+          1
         );
-        const nextCart = existing
-          ? currentCart.map((l) =>
-              l.productId === product.id && l.variantId === defaultVariant.id
-                ? { ...l, quantity: Math.min(10, l.quantity + 1) }
-                : l
-            )
-          : [
-              ...currentCart,
-              {
-                productId: product.id,
-                variantId: defaultVariant.id,
-                quantity: 1,
-              },
-            ];
         writeCartSnapshot(nextCart);
       }
 
@@ -385,8 +636,20 @@ export function StorePreviewProvider({
       }
       showToast(feedbackText);
     },
-    [showToast]
+    [currentUser, addToCartPreview, showToast]
   );
+
+  const logoutAccount = React.useCallback(async () => {
+    await signOut({ redirect: false });
+    lastSyncedUserIdRef.current = null;
+    setSignedOut(true);
+    setServerCartLines(EMPTY_CART);
+    setServerWishlistIds(EMPTY_WISHLIST);
+    setServerSubtotalPaise(null);
+  }, []);
+
+  const cartLines = currentUser ? serverCartLines : guestCartLines;
+  const wishlistIds = currentUser ? serverWishlistIds : guestWishlistIds;
 
   const cartItems = React.useMemo<ResolvedCartItem[]>(() => {
     const productMap = new Map(products.map((p) => [p.id, p]));
@@ -413,10 +676,12 @@ export function StorePreviewProvider({
     return resolved;
   }, [cartLines, products]);
 
-  const demoSubtotalPaise = React.useMemo(
-    () => computeDemoCartSubtotalPaise(cartLines, products),
-    [cartLines, products]
-  );
+  const demoSubtotalPaise = React.useMemo(() => {
+    if (currentUser && serverSubtotalPaise !== null) {
+      return serverSubtotalPaise;
+    }
+    return computeDemoCartSubtotalPaise(cartLines, products);
+  }, [currentUser, serverSubtotalPaise, cartLines, products]);
 
   const cartCount = React.useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -426,6 +691,7 @@ export function StorePreviewProvider({
   const value = React.useMemo<StorePreviewContextValue>(
     () => ({
       catalogProducts: products,
+      currentUser,
       cartLines,
       cartItems,
       wishlistIds,
@@ -450,10 +716,12 @@ export function StorePreviewProvider({
       clearCartPreview,
       toggleWishlistPreview,
       moveWishlistToCart,
+      logoutAccount,
       showToast,
     }),
     [
       products,
+      currentUser,
       cartLines,
       cartItems,
       wishlistIds,
@@ -474,6 +742,7 @@ export function StorePreviewProvider({
       clearCartPreview,
       toggleWishlistPreview,
       moveWishlistToCart,
+      logoutAccount,
       showToast,
     ]
   );

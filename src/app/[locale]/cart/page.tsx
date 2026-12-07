@@ -16,6 +16,7 @@ export default function CartPage() {
   const locale = useLocale() as "en" | "te";
   const t = useTranslations("cartPage");
   const {
+    currentUser,
     cartItems,
     demoSubtotalPaise,
     updateCartQuantity,
@@ -32,7 +33,11 @@ export default function CartPage() {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8 xl:px-12">
         <div className="border-b border-ivory-300 pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
-            <Badge variant="placeholder">{t("previewBadge")}</Badge>
+            <Badge variant={currentUser ? "forest" : "placeholder"}>
+              {currentUser
+                ? "Synced Account Bag · Server-Validated Prices"
+                : t("previewBadge")}
+            </Badge>
             <h1 className="font-display text-3xl sm:text-4xl font-medium text-brown-900">
               {t("title")}
             </h1>
