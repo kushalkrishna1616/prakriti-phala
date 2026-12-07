@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test --test-concurrency=1 tests/*.test.ts",
     "seed": "node scripts/seed.ts",
     "admin:setup": "node scripts/bootstrap-admin.ts"
   },

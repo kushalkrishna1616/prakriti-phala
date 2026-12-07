@@ -22,19 +22,29 @@ const CartSchema = new Schema(
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      default: null,
-      sparse: true,
-      unique: true,
     },
     guestToken: {
       type: String,
-      default: null,
-      sparse: true,
-      unique: true,
     },
     lines: { type: [CartLineSchema], default: [] },
   },
   { timestamps: true, collection: "carts" }
+);
+
+CartSchema.index(
+  { userId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { userId: { $type: "objectId" } },
+  }
+);
+
+CartSchema.index(
+  { guestToken: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { guestToken: { $type: "string" } },
+  }
 );
 
 export type CartDoc = InferSchemaType<typeof CartSchema>;

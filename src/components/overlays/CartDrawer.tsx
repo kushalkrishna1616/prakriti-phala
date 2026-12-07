@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { WhatsAppOrderButton } from "@/components/commerce/WhatsAppOrderButton";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { WeightSelector } from "@/components/product/WeightSelector";
@@ -39,8 +40,8 @@ export function CartDrawer() {
           </SheetTitle>
           <SheetDescription className="mt-1 text-xs text-brown-700">
             {currentUser
-              ? "Synced to your account · Server-validated pricing (Checkout opens in Razorpay phase)."
-              : t("subtitle")}
+              ? "Synced to your account · Order directly via WhatsApp."
+              : "Guest & customer bag · Order directly via WhatsApp."}
           </SheetDescription>
         </div>
 
@@ -132,6 +133,11 @@ export function CartDrawer() {
                         ariaLabel={`Weight for ${product.name.en}`}
                       />
 
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-brown-700">
+                        <span>{t("unitPrice")}</span>
+                        <PriceDisplay amountPaise={variant.pricePaise} size="sm" />
+                      </div>
+
                       <div className="flex items-center justify-between gap-2 pt-1">
                         <QuantityStepper
                           value={quantity}
@@ -179,9 +185,7 @@ export function CartDrawer() {
                 <ArrowRight className="h-4 w-4 stroke-[1.5]" />
               </Link>
             </Button>
-            <Button variant="primary" disabled className="w-full">
-              {t("checkoutDisabled")}
-            </Button>
+            <WhatsAppOrderButton />
           </div>
         </div>
       </SheetContent>

@@ -31,6 +31,23 @@ export async function GET() {
         registeredAddress: doc?.storeDetails?.registeredAddress ?? null,
         supportEmail: doc?.storeDetails?.supportEmail ?? null,
         whatsappUrl: doc?.storeDetails?.whatsappUrl ?? null,
+        whatsappOrdering: {
+          enabled: Boolean(doc?.whatsappOrdering?.enabled),
+          businessNumber: doc?.whatsappOrdering?.businessNumber ?? null,
+          orderExpiryHours: doc?.whatsappOrdering?.orderExpiryHours ?? 48,
+          greetingEn:
+            doc?.whatsappOrdering?.greetingEn ??
+            "Hello! I would like to place an order.",
+          greetingTe:
+            doc?.whatsappOrdering?.greetingTe ??
+            "నమస్కారం! నేను ఈ క్రింది ఆర్డర్ ఇవ్వాలనుకుంటున్నాను.",
+          closingEn:
+            doc?.whatsappOrdering?.closingEn ??
+            "Please confirm availability, delivery charges and payment options.\n\nThank you!",
+          closingTe:
+            doc?.whatsappOrdering?.closingTe ??
+            "దయచేసి లభ్యత, డెలివరీ ఛార్జీలు మరియు చెల్లింపు వివరాలను నిర్ధారించండి.\n\nధన్యవాదాలు!",
+        },
       },
     });
   } catch (err: unknown) {
@@ -67,32 +84,44 @@ export async function PATCH(request: NextRequest) {
     await connectToDatabase();
     const before = await SettingModel.findOne({ key: "global" }).lean();
 
+    const updateSet: Record<string, unknown> = {
+      announcementBar: {
+        enabled: d.announcementEnabled,
+        en: d.announcementEn,
+        te: d.announcementTe,
+      },
+      shippingRules: {
+        freeShippingThresholdPaise: d.freeShippingThresholdPaise,
+        flatRatePaise: d.flatRatePaise,
+      },
+      taxSettings: {
+        gstInclusive: d.gstInclusive,
+        gstRatePercent: d.gstRatePercent,
+      },
+      storeDetails: {
+        fssaiNumber: d.fssaiNumber,
+        gstin: d.gstin,
+        registeredAddress: d.registeredAddress,
+        supportEmail: d.supportEmail,
+        whatsappUrl: d.whatsappUrl,
+      },
+    };
+
+    if (d.whatsappOrdering) {
+      updateSet.whatsappOrdering = {
+        enabled: d.whatsappOrdering.enabled,
+        businessNumber: d.whatsappOrdering.businessNumber,
+        orderExpiryHours: d.whatsappOrdering.orderExpiryHours,
+        greetingEn: d.whatsappOrdering.greetingEn,
+        greetingTe: d.whatsappOrdering.greetingTe,
+        closingEn: d.whatsappOrdering.closingEn,
+        closingTe: d.whatsappOrdering.closingTe,
+      };
+    }
+
     await SettingModel.findOneAndUpdate(
       { key: "global" },
-      {
-        $set: {
-          announcementBar: {
-            enabled: d.announcementEnabled,
-            en: d.announcementEn,
-            te: d.announcementTe,
-          },
-          shippingRules: {
-            freeShippingThresholdPaise: d.freeShippingThresholdPaise,
-            flatRatePaise: d.flatRatePaise,
-          },
-          taxSettings: {
-            gstInclusive: d.gstInclusive,
-            gstRatePercent: d.gstRatePercent,
-          },
-          storeDetails: {
-            fssaiNumber: d.fssaiNumber,
-            gstin: d.gstin,
-            registeredAddress: d.registeredAddress,
-            supportEmail: d.supportEmail,
-            whatsappUrl: d.whatsappUrl,
-          },
-        },
-      },
+      { $set: updateSet },
       { upsert: true }
     );
 
@@ -104,7 +133,11 @@ export async function PATCH(request: NextRequest) {
       before: before
         ? {
             announcementBar: before.announcementBar,
-            shippingRules: before.shippingRules,
+            whatsappOrdering: {
+              enabled: before.whatsappOrdering?.enabled ?? false,
+              businessNumber: before.whatsappOrdering?.businessNumber ?? null,
+              orderExpiryHours: before.whatsappOrdering?.orderExpiryHours ?? 48,
+            },
           }
         : null,
       after: {
@@ -112,10 +145,15 @@ export async function PATCH(request: NextRequest) {
           enabled: d.announcementEnabled,
           en: d.announcementEn,
         },
-        shippingRules: {
-          freeShippingThresholdPaise: d.freeShippingThresholdPaise,
-          flatRatePaise: d.flatRatePaise,
-        },
+        ...(d.whatsappOrdering
+          ? {
+              whatsappOrdering: {
+                enabled: d.whatsappOrdering.enabled,
+                businessNumber: d.whatsappOrdering.businessNumber,
+                orderExpiryHours: d.whatsappOrdering.orderExpiryHours,
+              },
+            }
+          : {}),
       },
       request,
     });

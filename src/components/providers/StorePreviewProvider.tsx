@@ -14,6 +14,7 @@ import type {
   ProductRecord,
   ProductVariantRecord,
 } from "@/lib/catalog/types";
+import type { WhatsAppPublicSettings } from "@/lib/orders/whatsapp-order-service";
 
 export interface ResolvedCartItem {
   product: ProductRecord;
@@ -37,6 +38,7 @@ interface CartApiResponse {
 interface StorePreviewContextValue {
   catalogProducts: ProductRecord[];
   catalogCategories: CategoryRecord[];
+  whatsappSettings: WhatsAppPublicSettings | null;
   currentUser: AuthenticatedAccount | null;
   cartLines: CartLineInput[];
   cartItems: ResolvedCartItem[];
@@ -233,6 +235,7 @@ export function StorePreviewProvider({
   children,
   products = [],
   categories = [],
+  whatsappSettings = null,
   initialUser = null,
   initialServerCart = null,
   initialServerWishlist = null,
@@ -240,6 +243,7 @@ export function StorePreviewProvider({
   children: React.ReactNode;
   products?: ProductRecord[];
   categories?: CategoryRecord[];
+  whatsappSettings?: WhatsAppPublicSettings | null;
   initialUser?: AuthenticatedAccount | null;
   initialServerCart?: { lines: CartLineInput[]; subtotalPaise: number } | null;
   initialServerWishlist?: string[] | null;
@@ -699,6 +703,7 @@ export function StorePreviewProvider({
     () => ({
       catalogProducts: products,
       catalogCategories: categories,
+      whatsappSettings,
       currentUser,
       cartLines,
       cartItems,
@@ -730,6 +735,7 @@ export function StorePreviewProvider({
     [
       products,
       categories,
+      whatsappSettings,
       currentUser,
       cartLines,
       cartItems,

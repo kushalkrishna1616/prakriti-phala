@@ -25,11 +25,17 @@ import {
   ShoppingBag,
   Trash2,
   Users,
-  X,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  AdminOrdersSection,
+} from "@/components/admin/AdminOrdersSection";
+import {
+  AdminWhatsAppSettingsCard,
+  type AdminWhatsAppConfig,
+} from "@/components/admin/AdminWhatsAppSettingsCard";
 import { CloudinaryUploader } from "@/components/admin/CloudinaryUploader";
 import {
   type AdminCategorySummary,
@@ -67,11 +73,14 @@ interface OverviewData {
     outOfStockCount: number;
     customerCount: number;
     orderCount: number;
+    pendingWhatsAppOrders?: number;
+    confirmedOrders?: number;
     mediaCount: number;
   };
   config: {
     allowlistedCount: number;
     cloudinaryConfigured: boolean;
+    whatsappEnabled?: boolean;
   };
   recentLogs: Array<{
     id: string;
@@ -118,31 +127,6 @@ interface InventoryRow {
   lowStockAt: number;
   active: boolean;
   stockStatus: "unverified" | "out_of_stock" | "low_stock" | "in_stock";
-}
-
-interface OrderRow {
-  id: string;
-  number: string;
-  status: string;
-  amounts: { totalPaise: number };
-  linesCount: number;
-  lines: Array<{
-    nameSnapshot?: { en?: string };
-    variantLabel: string;
-    sku: string;
-    pricePaise: number;
-    quantity: number;
-  }>;
-  addressSnapshot: {
-    name: string;
-    phone: string;
-    line1: string;
-    city: string;
-    state: string;
-    pincode: string;
-  };
-  shipment: { courier: string | null; trackingNo: string | null };
-  createdAt: string;
 }
 
 interface CustomerRow {
@@ -195,6 +179,7 @@ interface SettingsPayload {
   registeredAddress: string | null;
   supportEmail: string | null;
   whatsappUrl: string | null;
+  whatsappOrdering?: AdminWhatsAppConfig;
 }
 
 function formatInrRange(
@@ -276,11 +261,7 @@ export function AdminDashboardShell({
   const [invQuery, setInvQuery] = React.useState("");
   const [invEdits, setInvEdits] = React.useState<Record<string, string>>({});
 
-  // Orders / Customers / Media / Settings / Logs state
-  const [orders, setOrders] = React.useState<OrderRow[]>([]);
-  const [orderStatusFilter, setOrderStatusFilter] = React.useState("all");
-  const [selectedOrder, setSelectedOrder] = React.useState<OrderRow | null>(null);
-
+  // Customers / Media / Settings / Logs state
   const [customers, setCustomers] = React.useState<CustomerRow[]>([]);
   const [customerQuery, setCustomerQuery] = React.useState("");
 
@@ -337,16 +318,6 @@ export function AdminDashboardShell({
     }
   }, [invFilter, invQuery]);
 
-  const fetchOrders = React.useCallback(async () => {
-    const params = new URLSearchParams();
-    if (orderStatusFilter !== "all") params.set("status", orderStatusFilter);
-    const res = await fetch(`/api/admin/orders?${params.toString()}`);
-    if (res.ok) {
-      const data = (await res.json()) as { orders: OrderRow[] };
-      setOrders(data.orders ?? []);
-    }
-  }, [orderStatusFilter]);
-
   const fetchCustomers = React.useCallback(async () => {
     const params = new URLSearchParams();
     if (customerQuery.trim()) params.set("q", customerQuery.trim());
@@ -390,7 +361,6 @@ export function AdminDashboardShell({
           fetchCategories(),
           ...(section === "products" ? [fetchProducts()] : []),
           ...(section === "inventory" ? [fetchInventory()] : []),
-          ...(section === "orders" ? [fetchOrders()] : []),
           ...(section === "customers" ? [fetchCustomers()] : []),
           ...(section === "media" ? [fetchMedia()] : []),
           ...(section === "settings" ? [fetchSettings()] : []),
@@ -409,7 +379,6 @@ export function AdminDashboardShell({
     fetchCategories,
     fetchProducts,
     fetchInventory,
-    fetchOrders,
     fetchCustomers,
     fetchMedia,
     fetchSettings,
@@ -542,10 +511,12 @@ export function AdminDashboardShell({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settings),
       });
+      const data = (await res.json()) as { error?: string };
       if (res.ok) {
-        showToastMsg("Store settings saved & storefront updated.");
+        await fetchOverview();
+        showToastMsg("Store settings & WhatsApp ordering saved.");
       } else {
-        showToastMsg("Unable to save settings.");
+        showToastMsg(data.error ?? "Unable to save settings.");
       }
     } finally {
       setSettingsSaving(false);
@@ -735,9 +706,9 @@ export function AdminDashboardShell({
                   sub: `${overview.stats.lowStockCount} low · ${overview.stats.outOfStockCount} out of stock`,
                 },
                 {
-                  label: "Registered Customers",
-                  value: overview.stats.customerCount,
-                  sub: `${overview.stats.orderCount} total orders`,
+                  label: "WhatsApp Orders",
+                  value: overview.stats.orderCount,
+                  sub: `${overview.stats.pendingWhatsAppOrders ?? 0} pending · ${overview.stats.confirmedOrders ?? 0} confirmed · ${overview.stats.customerCount} customers`,
                 },
               ].map((card) => (
                 <div
@@ -774,6 +745,14 @@ export function AdminDashboardShell({
                       {overview.config.cloudinaryConfigured
                         ? "Configured & Active"
                         : "Pending .env.local credentials"}
+                    </strong>
+                  </li>
+                  <li>
+                    WhatsApp Ordering:{" "}
+                    <strong>
+                      {overview.config.whatsappEnabled
+                        ? "Configured & Active"
+                        : "Configure number in Store Settings"}
                     </strong>
                   </li>
                   <li>
@@ -1398,73 +1377,10 @@ export function AdminDashboardShell({
 
         {/* 6. ORDERS MANAGEMENT */}
         {section === "orders" && (
-          <section className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ivory-300 pb-4">
-              <div>
-                <h1 className="font-display text-3xl font-medium text-brown-900">
-                  Orders
-                </h1>
-                <p className="text-sm text-brown-700">
-                  Manage verified customer orders and delivery statuses once checkout activates.
-                </p>
-              </div>
-              <select
-                value={orderStatusFilter}
-                onChange={(e) => setOrderStatusFilter(e.target.value)}
-                className="h-11 rounded-[8px] border border-ivory-300 bg-ivory-200 px-3 text-sm"
-              >
-                <option value="all">All Statuses</option>
-                <option value="paid">Paid</option>
-                <option value="packed">Packed</option>
-                <option value="shipped">Shipped</option>
-                <option value="delivered">Delivered</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </div>
-
-            {orders.length === 0 ? (
-              <div className="rounded-[14px] border border-ivory-300 bg-ivory-200/50 p-10 text-center space-y-2">
-                <Package className="mx-auto h-8 w-8 text-forest-700 stroke-[1.5]" />
-                <h2 className="font-display text-xl font-medium text-brown-900">
-                  No orders yet
-                </h2>
-                <p className="mx-auto max-w-[50ch] text-sm text-brown-700">
-                  Order listing, delivery status tracking, and courier dispatch updates appear here as soon as Razorpay checkout goes live.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className="rounded-[14px] border border-ivory-300 bg-ivory-100 p-4 flex flex-wrap items-center justify-between gap-4"
-                  >
-                    <div>
-                      <p className="font-semibold text-brown-900">
-                        Order #{order.number} · ₹
-                        {(order.amounts.totalPaise / 100).toFixed(2)}
-                      </p>
-                      <p className="text-xs text-brown-700">
-                        {order.addressSnapshot.name} ({order.addressSnapshot.city}{" "}
-                        {order.addressSnapshot.pincode}) · {order.linesCount} item(s)
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="forest">{order.status}</Badge>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setSelectedOrder(order)}
-                      >
-                        Inspect / Update
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <AdminOrdersSection
+            onOrdersMutated={fetchOverview}
+            onToast={showToastMsg}
+          />
         )}
 
         {/* 7. CUSTOMERS DIRECTORY */}
@@ -1714,6 +1630,20 @@ export function AdminDashboardShell({
                 {settingsSaving ? "Saving..." : "Save Store Settings"}
               </Button>
             </form>
+
+            {settings.whatsappOrdering && (
+              <form onSubmit={handleSaveSettings} className="space-y-4">
+                <AdminWhatsAppSettingsCard
+                  value={settings.whatsappOrdering}
+                  onChange={(nextWa) =>
+                    setSettings({ ...settings, whatsappOrdering: nextWa })
+                  }
+                />
+                <Button type="submit" variant="primary" disabled={settingsSaving}>
+                  {settingsSaving ? "Saving..." : "Save WhatsApp Configuration"}
+                </Button>
+              </form>
+            )}
           </section>
         )}
 
@@ -1769,67 +1699,6 @@ export function AdminDashboardShell({
           </section>
         )}
       </main>
-
-      {/* Order Inspection Modal */}
-      {selectedOrder && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-brown-900/70 p-4"
-        >
-          <div className="w-full max-w-lg rounded-[16px] border border-ivory-300 bg-ivory-100 p-6 space-y-4 shadow-lift">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-semibold">
-                Order #{selectedOrder.number}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-ivory-200 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="text-sm text-brown-700">
-              {selectedOrder.addressSnapshot.name} ·{" "}
-              {selectedOrder.addressSnapshot.line1},{" "}
-              {selectedOrder.addressSnapshot.city}{" "}
-              {selectedOrder.addressSnapshot.pincode}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {["packed", "shipped", "out_for_delivery", "delivered"].map(
-                (nextStatus) => (
-                  <Button
-                    key={nextStatus}
-                    type="button"
-                    size="sm"
-                    variant={
-                      selectedOrder.status === nextStatus ? "forest" : "secondary"
-                    }
-                    onClick={async () => {
-                      const res = await fetch("/api/admin/orders", {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          orderId: selectedOrder.id,
-                          status: nextStatus,
-                        }),
-                      });
-                      if (res.ok) {
-                        setSelectedOrder(null);
-                        await fetchOrders();
-                        showToastMsg(`Order status updated to ${nextStatus}.`);
-                      }
-                    }}
-                  >
-                    Mark {nextStatus}
-                  </Button>
-                )
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Confirmation Dialog */}
       {confirmState && (

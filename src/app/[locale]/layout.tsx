@@ -16,6 +16,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CartDrawer } from "@/components/overlays/CartDrawer";
 import { ChatWidget } from "@/components/overlays/ChatWidget";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
+import { WhatsAppContactButton } from "@/components/overlays/WhatsAppContactButton";
 import { WishlistDrawer } from "@/components/overlays/WishlistDrawer";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
 import { StorePreviewProvider } from "@/components/providers/StorePreviewProvider";
@@ -25,6 +26,7 @@ import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
 import { getValidatedUserWishlist } from "@/lib/catalog/wishlist-service";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { routing } from "@/lib/i18n/routing";
+import { getWhatsAppPublicSettings } from "@/lib/orders/whatsapp-order-service";
 import { SettingModel } from "@/models/index";
 
 export const dynamic = "force-dynamic";
@@ -83,7 +85,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const repo = getServerCatalogRepository();
-  const [messages, products, categories, initialUser, settingsDoc] = await Promise.all([
+  const [messages, products, categories, initialUser, settingsDoc, whatsappSettings] = await Promise.all([
     getMessages(),
     repo.getProducts().catch((err: unknown) => {
       console.error(
@@ -103,6 +105,7 @@ export default async function LocaleLayout({
     connectToDatabase()
       .then(() => SettingModel.findOne({ key: "global" }).select("announcementBar").lean())
       .catch(() => null),
+    getWhatsAppPublicSettings().catch(() => null),
   ]);
 
   const announcement = settingsDoc?.announcementBar
@@ -134,6 +137,7 @@ export default async function LocaleLayout({
             key={initialUser?.id ?? "guest"}
             products={products}
             categories={categories}
+            whatsappSettings={whatsappSettings}
             initialUser={initialUser}
             initialServerCart={initialServerCart}
             initialServerWishlist={initialServerWishlist}
@@ -154,6 +158,7 @@ export default async function LocaleLayout({
 
             <SiteFooter />
             <MobileTabBar />
+            <WhatsAppContactButton />
             <ChatWidget />
             <CartDrawer />
             <WishlistDrawer products={products} />

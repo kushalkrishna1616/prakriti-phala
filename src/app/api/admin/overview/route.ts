@@ -6,6 +6,10 @@ import {
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { isCloudinaryConfigured } from "@/lib/media/cloudinary";
 import {
+  expireStaleWhatsAppOrders,
+  getWhatsAppPublicSettings,
+} from "@/lib/orders/whatsapp-order-service";
+import {
   AuditLogModel,
   CategoryModel,
   MediaAssetModel,
@@ -21,6 +25,7 @@ export async function GET() {
 
   try {
     await connectToDatabase();
+    await expireStaleWhatsAppOrders();
 
     const [
       totalProducts,
@@ -32,7 +37,10 @@ export async function GET() {
       activeVariants,
       customerCount,
       orderCount,
+      pendingWhatsAppOrders,
+      confirmedOrders,
       mediaCount,
+      whatsappSettings,
       recentLogs,
     ] = await Promise.all([
       ProductModel.countDocuments(),
@@ -46,7 +54,10 @@ export async function GET() {
         .lean(),
       UserModel.countDocuments({ role: "customer" }),
       OrderModel.countDocuments(),
+      OrderModel.countDocuments({ status: "pending_whatsapp" }),
+      OrderModel.countDocuments({ status: "confirmed" }),
       MediaAssetModel.countDocuments(),
+      getWhatsAppPublicSettings(),
       AuditLogModel.find().sort({ at: -1 }).limit(8).lean(),
     ]);
 
@@ -75,11 +86,14 @@ export async function GET() {
         outOfStockCount,
         customerCount,
         orderCount,
+        pendingWhatsAppOrders,
+        confirmedOrders,
         mediaCount,
       },
       config: {
         allowlistedCount: parseAllowlistedAdminEmails().length,
         cloudinaryConfigured: isCloudinaryConfigured(),
+        whatsappEnabled: whatsappSettings.enabled,
       },
       recentLogs: recentLogs.map((log) => ({
         id: String(log._id),

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { MapPin, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { WhatsAppOrderButton } from "@/components/commerce/WhatsAppOrderButton";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { WeightSelector } from "@/components/product/WeightSelector";
@@ -36,7 +37,7 @@ export default function CartPage() {
             <Badge variant={currentUser ? "forest" : "placeholder"}>
               {currentUser
                 ? "Synced Account Bag · Server-Validated Prices"
-                : t("previewBadge")}
+                : "WhatsApp Ordering · Server-Validated Prices"}
             </Badge>
             <h1 className="font-display text-3xl sm:text-4xl font-medium text-brown-900">
               {t("title")}
@@ -83,9 +84,19 @@ export default function CartPage() {
                   >
                     <Link
                       href={`/product/${product.slug}`}
-                      className="flex h-24 w-20 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-gold-500/70 bg-ivory-200 text-[11px] font-semibold uppercase tracking-wider text-gold-ink"
+                      className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-gold-500/70 bg-ivory-200 text-[11px] font-semibold uppercase tracking-wider text-gold-ink"
                     >
-                      Draft
+                      {product.media.find((m) => m.url)?.url ? (
+                        <img
+                          src={product.media.find((m) => m.url)!.url!}
+                          alt={product.name.en}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : product.status === "published" ? (
+                        "Photo"
+                      ) : (
+                        "Draft"
+                      )}
                     </Link>
 
                     <div className="flex-1 min-w-0 space-y-3">
@@ -105,6 +116,11 @@ export default function CartPage() {
                               : product.name.te ??
                                 "[Telugu spelling to confirm]"}
                           </p>
+                          <div className="mt-1 flex items-center gap-1.5 text-xs text-brown-700">
+                            <span>{t("unitPrice")}</span>
+                            <PriceDisplay amountPaise={variant.pricePaise} size="sm" />
+                            <span>· {variant.label}</span>
+                          </div>
                         </div>
 
                         <button
@@ -143,10 +159,15 @@ export default function CartPage() {
                             }
                           />
 
-                          <PriceDisplay
-                            amountPaise={lineDemoTotalPaise}
-                            size="md"
-                          />
+                          <div className="text-right">
+                            <span className="block text-[10px] uppercase tracking-wider text-brown-700">
+                              {t("lineSubtotal")}
+                            </span>
+                            <PriceDisplay
+                              amountPaise={lineDemoTotalPaise}
+                              size="md"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -169,7 +190,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between text-brown-700">
                     <span>{t("shippingLabel")}</span>
-                    <span>[PLACEHOLDER]</span>
+                    <span>To be confirmed on WhatsApp</span>
                   </div>
                   <div className="flex items-center justify-between text-brown-700">
                     <span>{t("taxLabel")}</span>
@@ -219,9 +240,7 @@ export default function CartPage() {
                   {t("demoNotice")}
                 </p>
 
-                <Button variant="primary" disabled className="w-full">
-                  {t("checkoutDisabled")}
-                </Button>
+                <WhatsAppOrderButton />
               </div>
             </aside>
           </div>

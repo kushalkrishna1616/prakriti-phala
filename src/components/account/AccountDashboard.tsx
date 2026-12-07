@@ -19,6 +19,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { WhatsAppGlyph } from "@/components/commerce/WhatsAppOrderButton";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,42 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AuthenticatedAccount } from "@/lib/auth/rbac";
 import { Link } from "@/lib/i18n/navigation";
+import { formatRupeesFromPaise } from "@/lib/whatsapp/order-message";
+
+interface CustomerOrderItem {
+  id: string;
+  number: string;
+  orderSource: string;
+  status: string;
+  amounts: {
+    subtotalPaise: number;
+    shippingPaise: number;
+    deliveryConfirmed: boolean;
+    totalPaise: number;
+  };
+  lines: Array<{
+    nameSnapshot: { en: string; te?: string | null };
+    imageUrl: string | null;
+    variantLabel: string;
+    quantity: number;
+    pricePaise: number;
+    subtotalPaise: number;
+  }>;
+  shipment: { courier: string | null; trackingNo: string | null };
+  whatsappUrl: string | null;
+  createdAt: string;
+}
+
+const CUSTOMER_STATUS_LABELS: Record<string, string> = {
+  pending_whatsapp: "Pending WhatsApp Confirmation",
+  confirmed: "Confirmed",
+  processing: "Processing",
+  packed: "Packed",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  expired: "Expired",
+};
 
 type SavedAddress = AuthenticatedAccount["addresses"][number];
 
@@ -115,6 +152,25 @@ export function AccountDashboard({
   const [addressErr, setAddressErr] = React.useState<string | null>(null);
 
   const [signingOut, setSigningOut] = React.useState(false);
+  const [customerOrders, setCustomerOrders] = React.useState<CustomerOrderItem[]>([]);
+  const [ordersLoaded, setOrdersLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/account/orders")
+      .then((res) => (res.ok ? res.json() : { orders: [] }))
+      .then((data: { orders?: CustomerOrderItem[] }) => {
+        if (!active) return;
+        setCustomerOrders(data.orders ?? []);
+        setOrdersLoaded(true);
+      })
+      .catch(() => {
+        if (active) setOrdersLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const memberSinceText = React.useMemo(() => {
     if (!account.createdAt) return "—";
@@ -958,26 +1014,153 @@ export function AccountDashboard({
           </section>
         )}
 
-        {/* Order History Placeholder Tab (Never fake orders) */}
+        {/* My Orders Tab */}
         {activeTab === "orders" && (
-          <section className="rounded-[14px] border border-ivory-300 bg-ivory-200/50 p-10 text-center space-y-4">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-gold-500 bg-ivory-100 text-forest-700">
-              <Package className="h-6 w-6 stroke-[1.5]" />
-            </div>
-            <h2 className="font-display text-xl font-medium text-brown-900">
-              {t("ordersEmptyTitle")}
-            </h2>
-            <p className="mx-auto max-w-[52ch] text-sm text-brown-700">
-              {t("ordersEmptyBody")}
-            </p>
-            <div className="pt-1 flex flex-wrap justify-center gap-3">
-              <Button asChild variant="primary">
-                <Link href="/cart">{t("openCart")}</Link>
-              </Button>
-              <Button asChild variant="secondary">
-                <Link href="/shop">Explore Catalogue</Link>
-              </Button>
-            </div>
+          <section className="space-y-4">
+            {!ordersLoaded ? (
+              <div className="flex items-center gap-2 py-8 text-sm text-brown-700">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Loading your orders…</span>
+              </div>
+            ) : customerOrders.length === 0 ? (
+              <div className="rounded-[14px] border border-ivory-300 bg-ivory-200/50 p-10 text-center space-y-4">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-gold-500 bg-ivory-100 text-forest-700">
+                  <Package className="h-6 w-6 stroke-[1.5]" />
+                </div>
+                <h2 className="font-display text-xl font-medium text-brown-900">
+                  {t("ordersEmptyTitle")}
+                </h2>
+                <p className="mx-auto max-w-[52ch] text-sm text-brown-700">
+                  {locale === "te"
+                    ? "మీరు WhatsApp ద్వారా ఆర్డర్ చేసిన తర్వాత మీ ఆర్డర్ వివరాలు మరియు స్థితి ఇక్కడ కనిపిస్తాయి."
+                    : "Once you place an order via WhatsApp from your cart, your order ID and fulfillment updates appear right here."}
+                </p>
+                <div className="pt-1 flex flex-wrap justify-center gap-3">
+                  <Button asChild variant="primary">
+                    <Link href="/cart">{t("openCart")}</Link>
+                  </Button>
+                  <Button asChild variant="secondary">
+                    <Link href="/shop">Explore Catalogue</Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {customerOrders.map((order) => (
+                  <article
+                    key={order.id}
+                    className="rounded-[14px] border border-ivory-300 bg-ivory-100 p-5 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-300 pb-3">
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-lg font-semibold text-brown-900">
+                            {order.number}
+                          </span>
+                          <Badge
+                            variant={
+                              ["confirmed", "processing", "packed", "shipped", "delivered"].includes(
+                                order.status
+                              )
+                                ? "forest"
+                                : "placeholder"
+                            }
+                          >
+                            {CUSTOMER_STATUS_LABELS[order.status] ?? order.status}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-brown-700">
+                          {new Date(order.createdAt).toLocaleString(
+                            locale === "te" ? "te-IN" : "en-IN"
+                          )}
+                        </p>
+                      </div>
+
+                      {order.whatsappUrl && (
+                        <Button
+                          asChild
+                          variant="secondary"
+                          size="sm"
+                          className="border-[#167A45] text-[#167A45] hover:bg-[#167A45] hover:text-ivory-100"
+                        >
+                          <a
+                            href={order.whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <WhatsAppGlyph className="h-4 w-4" />
+                            <span>
+                              {locale === "te"
+                                ? "WhatsApp లో సంప్రదించండి"
+                                : "Contact via WhatsApp"}
+                            </span>
+                          </a>
+                        </Button>
+                      )}
+                    </div>
+
+                    <ul className="divide-y divide-ivory-300">
+                      {order.lines.map((line, idx) => (
+                        <li
+                          key={`${order.id}-${idx}`}
+                          className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="h-12 w-10 shrink-0 overflow-hidden rounded-[6px] border border-ivory-300 bg-ivory-200 flex items-center justify-center text-[10px] text-brown-700">
+                              {line.imageUrl ? (
+                                <img
+                                  src={line.imageUrl}
+                                  alt={line.nameSnapshot.en}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                "Photo"
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-medium text-brown-900 truncate">
+                                {locale === "te" && line.nameSnapshot.te
+                                  ? line.nameSnapshot.te
+                                  : line.nameSnapshot.en}
+                              </p>
+                              <p className="text-xs text-brown-700">
+                                {line.variantLabel} · Qty: {line.quantity}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-semibold text-brown-900">
+                            {formatRupeesFromPaise(line.subtotalPaise)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ivory-300 pt-3 text-xs text-brown-700">
+                      <div>
+                        {order.shipment.trackingNo ? (
+                          <span>
+                            {order.shipment.courier ?? "Courier"} · Tracking:{" "}
+                            <strong className="text-brown-900">
+                              {order.shipment.trackingNo}
+                            </strong>
+                          </span>
+                        ) : (
+                          <span>
+                            Delivery charges:{" "}
+                            {order.amounts.deliveryConfirmed
+                              ? formatRupeesFromPaise(order.amounts.shippingPaise)
+                              : "To be confirmed"}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-sm font-semibold text-brown-900">
+                        Total: {formatRupeesFromPaise(order.amounts.totalPaise)}
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         )}
       </div>

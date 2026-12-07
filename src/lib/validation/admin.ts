@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { categorySlugSchema, productSlugSchema } from "./catalog.ts";
+import { whatsappSettingsSchema } from "./orders.ts";
 
 export function slugifyText(raw: string): string {
   return raw
@@ -238,5 +239,6 @@ export const adminSettingsSchema = z
     registeredAddress: optionalTrimmedString,
     supportEmail: optionalTrimmedString,
     whatsappUrl: optionalTrimmedString,
+    whatsappOrdering: whatsappSettingsSchema.optional(),
   })
   .strict();

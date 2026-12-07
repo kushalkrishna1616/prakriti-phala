@@ -179,8 +179,10 @@
     "pincodeLabel": "Pincode Estimate",
     "checkBtn": "Check",
     "pincodeResult": "[PLACEHOLDER: shipping zones & pincode lookup activate in Phase 4]",
-    "demoNotice": "All subtotals reflect development-only demo variant prices. Live checkout is disabled in Phase 2.",
-    "checkoutDisabled": "Checkout Unlocks in Phase 4 (Razorpay)"
+    "demoNotice": "Subtotal is validated against live MongoDB product prices before your WhatsApp order is saved.",
+    "checkoutDisabled": "Order via WhatsApp",
+    "unitPrice": "Price / pack:",
+    "lineSubtotal": "Item total:"
   },
   "story": {
     "eyebrow": "Our Story",
@@ -291,8 +293,9 @@
     "close": "Close bag",
     "remove": "Remove",
     "subtotal": "Demo Subtotal",
-    "checkoutDisabled": "Checkout unlocks in Phase 4 (Razorpay)",
-    "priceNotice": "Prices and weights shown are development-preview placeholders pending brand confirmation."
+    "checkoutDisabled": "Order via WhatsApp",
+    "priceNotice": "Prices and quantities are validated server-side when you open WhatsApp to send your order.",
+    "unitPrice": "Price / pack:"
   },
   "wishlistDrawer": {
     "title": "Saved Preview Items",
