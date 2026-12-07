@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
 
     const result = await createOrReuseWhatsAppOrder({
       lines: parsed.data.lines,
+      pincode: parsed.data.pincode,
       locale: parsed.data.locale,
       userId: currentUser?.id ?? null,
       guestClientKey: currentUser ? null : parsed.data.guestClientKey ?? null,

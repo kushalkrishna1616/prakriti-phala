@@ -48,7 +48,14 @@ export function WhatsAppOrderButton({
   onSuccess?: () => void;
 }) {
   const locale = useLocale() as "en" | "te";
-  const { cartLines, whatsappSettings, showToast } = useStorePreview();
+  const {
+    cartLines,
+    cartItems,
+    whatsappSettings,
+    pincodeInput,
+    pincodeResult,
+    showToast,
+  } = useStorePreview();
 
   const [submitting, setSubmitting] = React.useState(false);
   const [errorState, setErrorState] = React.useState<{
@@ -58,14 +65,19 @@ export function WhatsAppOrderButton({
   const [orderFeedbackState, setOrderFeedbackState] =
     React.useState<CreatedOrderFeedback | null>(null);
 
-  // Keep a deterministic idempotency token per cart state to block duplicate double-clicks
+  const verifiedPincode =
+    pincodeResult?.serviceable && pincodeResult.pincode === pincodeInput
+      ? pincodeResult.pincode
+      : "";
+
+  // Keep a deterministic idempotency token per cart + delivery PIN code state
   const cartSignature = React.useMemo(
     () =>
       cartLines
         .map((l) => `${l.productId}:${l.variantId}:${l.quantity}`)
         .sort()
-        .join("|") + `:${locale}`,
-    [cartLines, locale]
+        .join("|") + `:${locale}:${verifiedPincode}`,
+    [cartLines, locale, verifiedPincode]
   );
 
   const idempotencyRef = React.useRef<{ sig: string; key: string } | null>(null);
@@ -74,24 +86,34 @@ export function WhatsAppOrderButton({
   const orderFeedback =
     orderFeedbackState?.sig === cartSignature ? orderFeedbackState : null;
 
+  const hasBusinessNumber = Boolean(whatsappSettings?.businessNumber);
   const isConfigured = Boolean(
-    whatsappSettings?.enabled && whatsappSettings?.businessNumber
+    whatsappSettings?.enabled && hasBusinessNumber
+  );
+
+  const hasUnpublishedOrDemoItems = React.useMemo(
+    () =>
+      cartItems.some(
+        (item) =>
+          item.product.status !== "published" ||
+          Boolean(item.variant.isDemoVariant) ||
+          typeof item.variant.pricePaise !== "number" ||
+          item.variant.pricePaise <= 0
+      ),
+    [cartItems]
+  );
+
+  const isPincodeVerified = Boolean(verifiedPincode);
+  const canPlaceOrder = Boolean(
+    isConfigured &&
+      cartLines.length > 0 &&
+      !hasUnpublishedOrDemoItems &&
+      isPincodeVerified
   );
 
   async function handleOrderViaWhatsApp() {
-    if (cartLines.length === 0) return;
+    if (!canPlaceOrder || !verifiedPincode) return;
     setErrorState(null);
-
-    if (!isConfigured) {
-      setErrorState({
-        sig: cartSignature,
-        text:
-          locale === "te"
-            ? "WhatsApp ఆర్డరింగ్ ఇంకా కాన్ఫిగర్ చేయబడలేదు. దయచేసి స్టోర్ నిర్వాహకుడిని సంప్రదించండి."
-            : "WhatsApp ordering is not configured yet by the store administrator.",
-      });
-      return;
-    }
 
     if (!idempotencyRef.current || idempotencyRef.current.sig !== cartSignature) {
       idempotencyRef.current = {
@@ -111,6 +133,7 @@ export function WhatsAppOrderButton({
             variantId: l.variantId,
             quantity: l.quantity,
           })),
+          pincode: verifiedPincode,
           locale,
           idempotencyKey: idempotencyRef.current.key,
           guestClientKey: getOrCreateGuestClientKey(),
@@ -142,7 +165,6 @@ export function WhatsAppOrderButton({
         reused: Boolean(data.reused),
       });
 
-      // Open WhatsApp on mobile or desktop so customer can review and manually send
       window.open(url, "_blank", "noopener,noreferrer");
       showToast(
         locale === "te"
@@ -164,9 +186,32 @@ export function WhatsAppOrderButton({
     <div className="space-y-3">
       {!isConfigured && (
         <div className="rounded-[10px] border border-gold-500/60 bg-ivory-100 px-3.5 py-2.5 text-xs text-brown-700">
+          {hasBusinessNumber
+            ? locale === "te"
+              ? "స్టోర్ సెట్టింగ్స్ లో WhatsApp ఆర్డరింగ్ తాత్కాలికంగా నిలిపివేయబడింది."
+              : "WhatsApp ordering is currently paused by the store administrator in Store Settings."
+            : locale === "te"
+              ? "స్టోర్ నిర్వాహకులు WhatsApp నంబర్ జోడించిన తర్వాత ఆర్డరింగ్ ప్రారంభమవుతుంది."
+              : "WhatsApp ordering activates once the store administrator sets a business WhatsApp number in Store Settings."}
+        </div>
+      )}
+
+      {isConfigured && hasUnpublishedOrDemoItems && (
+        <div
+          role="alert"
+          className="rounded-[10px] border border-spice-600/35 bg-spice-600/10 px-3.5 py-2.5 text-xs text-spice-700"
+        >
           {locale === "te"
-            ? "WhatsApp ఆర్డరింగ్ ప్రస్తుతం నిలిపివేయబడింది లేదా నంబర్ ఇంకా జోడించబడలేదు."
-            : "WhatsApp ordering activates once the store administrator sets a business WhatsApp number in Store Settings."}
+            ? "ప్రచురించని లేదా డ్రాఫ్ట్ ఉత్పత్తులను ఆర్డర్ చేయడం సాధ్యం కాదు. దయచేసి వాటిని సంచి నుండి తొలగించండి."
+            : "Unpublished or draft products cannot be ordered. Please remove them from your bag."}
+        </div>
+      )}
+
+      {isConfigured && !hasUnpublishedOrDemoItems && !isPincodeVerified && cartLines.length > 0 && (
+        <div className="rounded-[10px] border border-ivory-300 bg-ivory-100 px-3.5 py-2.5 text-xs text-brown-700">
+          {locale === "te"
+            ? "WhatsApp ద్వారా ఆర్డర్ చేయడానికి దయచేసి పై భాగంలో మీ 6-అంకెల పిన్‌కోడ్‌ను (కర్ణాటక, తమిళనాడు లేదా ఆంధ్రప్రదేశ్) తనిఖీ చేయండి."
+            : "Check your 6-digit delivery PIN code above (Karnataka, Tamil Nadu, or Andhra Pradesh) to enable ordering."}
         </div>
       )}
 
@@ -216,7 +261,7 @@ export function WhatsAppOrderButton({
       <Button
         type="button"
         onClick={handleOrderViaWhatsApp}
-        disabled={submitting || !isConfigured || cartLines.length === 0}
+        disabled={submitting || !canPlaceOrder}
         className={`w-full rounded-full bg-[#167A45] text-ivory-100 hover:bg-[#126237] active:bg-[#126237] h-12 max-sm:h-[52px] ${className}`}
       >
         {submitting ? (

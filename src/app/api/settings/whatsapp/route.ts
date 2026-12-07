@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getWhatsAppPublicSettings } from "@/lib/orders/whatsapp-order-service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const whatsapp = await getWhatsAppPublicSettings();

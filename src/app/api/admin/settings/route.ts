@@ -17,10 +17,11 @@ export async function GET() {
       settings: {
         announcementEnabled: doc?.announcementBar?.enabled ?? true,
         announcementEn:
-          doc?.announcementBar?.en ?? "Free shipping above ₹[PLACEHOLDER]",
+          doc?.announcementBar?.en ??
+          "Handcrafted Podulu & Palukulu · Direct ordering via WhatsApp across KA, TN & AP",
         announcementTe:
           doc?.announcementBar?.te ??
-          "₹[PLACEHOLDER] పైబడిన ఆర్డర్లకు ఉచిత డెలివరీ",
+          "సంప్రదాయ పొడులు & పలుకులు · కర్ణాటక, తమిళనాడు, ఆంధ్రప్రదేశ్ కు డెలివరీ",
         freeShippingThresholdPaise:
           doc?.shippingRules?.freeShippingThresholdPaise ?? null,
         flatRatePaise: doc?.shippingRules?.flatRatePaise ?? null,

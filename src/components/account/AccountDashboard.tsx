@@ -34,6 +34,11 @@ interface CustomerOrderItem {
   number: string;
   orderSource: string;
   status: string;
+  deliveryLocation?: {
+    pincode: string;
+    district: string;
+    state: string;
+  } | null;
   amounts: {
     subtotalPaise: number;
     shippingPaise: number;
@@ -1072,6 +1077,13 @@ export function AccountDashboard({
                         <p className="text-xs text-brown-700">
                           {new Date(order.createdAt).toLocaleString(
                             locale === "te" ? "te-IN" : "en-IN"
+                          )}
+                          {order.deliveryLocation?.pincode && (
+                            <>
+                              {" · "}PIN {order.deliveryLocation.pincode} (
+                              {order.deliveryLocation.district},{" "}
+                              {order.deliveryLocation.state})
+                            </>
                           )}
                         </p>
                       </div>

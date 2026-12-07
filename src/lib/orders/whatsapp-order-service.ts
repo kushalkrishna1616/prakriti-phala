@@ -9,6 +9,10 @@ import {
   normalizeWhatsAppNumber,
 } from "../whatsapp/order-message.ts";
 import {
+  lookupDeliveryPincode,
+  PincodeLookupUnavailableError,
+} from "../shipping/pincode-service.ts";
+import {
   AuditLogModel,
   OrderModel,
   ProductModel,
@@ -17,10 +21,6 @@ import {
   type OrderDoc,
 } from "../../models/index.ts";
 import type { OrderStatus } from "../../models/Order.ts";
-
-function isDraftPreviewAllowed(): boolean {
-  return process.env.NODE_ENV === "development";
-}
 
 async function writeOrderAudit(params: {
   actorId: string;
@@ -115,7 +115,8 @@ async function generateNextOrderNumber(): Promise<string> {
 
 export function computeCartFingerprint(
   lines: Array<{ productId: string; variantId: string; quantity: number }>,
-  locale: "en" | "te"
+  locale: "en" | "te",
+  pincode = ""
 ): string {
   const normalized = lines
     .map((l) => `${l.productId}:${l.variantId}:${l.quantity}`)
@@ -123,7 +124,7 @@ export function computeCartFingerprint(
     .join("|");
   return crypto
     .createHash("sha256")
-    .update(`${locale}::${normalized}`)
+    .update(`${locale}::${pincode}::${normalized}`)
     .digest("hex");
 }
 
@@ -132,6 +133,15 @@ function formatOrderResponsePayload(
   settings: WhatsAppPublicSettings
 ) {
   const locale = (order.locale === "te" ? "te" : "en") as "en" | "te";
+  const deliveryLocation =
+    order.addressSnapshot?.pincode && order.addressSnapshot?.state
+      ? {
+          pincode: order.addressSnapshot.pincode,
+          district: order.addressSnapshot.district || order.addressSnapshot.city || "",
+          state: order.addressSnapshot.state,
+        }
+      : null;
+
   const message = buildWhatsAppOrderMessage({
     orderNumber: order.number,
     locale,
@@ -145,6 +155,7 @@ function formatOrderResponsePayload(
     subtotalPaise: order.amounts.subtotalPaise,
     deliveryPaise: order.amounts.shippingPaise,
     deliveryConfirmed: Boolean(order.amounts.deliveryConfirmed),
+    deliveryLocation,
     config: settings,
   });
 
@@ -156,6 +167,7 @@ function formatOrderResponsePayload(
     id: String(order._id),
     orderNumber: order.number,
     status: order.status,
+    deliveryLocation,
     subtotalPaise: order.amounts.subtotalPaise,
     shippingPaise: order.amounts.shippingPaise,
     totalPaise: order.amounts.totalPaise,
@@ -169,6 +181,7 @@ function formatOrderResponsePayload(
 
 export async function createOrReuseWhatsAppOrder(params: {
   lines: Array<{ productId: string; variantId: string; quantity: number }>;
+  pincode: string;
   locale: "en" | "te";
   userId?: string | null;
   guestClientKey?: string | null;
@@ -190,6 +203,32 @@ export async function createOrReuseWhatsAppOrder(params: {
       status: 503,
       error:
         "WhatsApp ordering is not configured or enabled yet. Please contact the store administrator.",
+    };
+  }
+
+  let pincodeResult;
+  try {
+    pincodeResult = await lookupDeliveryPincode(params.pincode);
+  } catch (err: unknown) {
+    if (err instanceof PincodeLookupUnavailableError) {
+      return {
+        ok: false,
+        status: 503,
+        error:
+          "PIN code verification service is temporarily unavailable. Please try again in a moment.",
+      };
+    }
+    throw err;
+  }
+
+  if (!pincodeResult.serviceable || !pincodeResult.district || !pincodeResult.state) {
+    return {
+      ok: false,
+      status: 400,
+      error:
+        params.locale === "te"
+          ? pincodeResult.messageTe
+          : pincodeResult.messageEn,
     };
   }
 
@@ -225,21 +264,18 @@ export async function createOrReuseWhatsAppOrder(params: {
     new Set(normalizedLines.map((l) => new mongoose.Types.ObjectId(l.variantId)))
   );
 
-  const includeDrafts = isDraftPreviewAllowed();
+  // Strictly block draft products and dev demo variants from ordering
   const [productDocs, variantDocs] = await Promise.all([
     ProductModel.find({
       _id: mongoose.trusted({ $in: productIds }),
-      status: includeDrafts
-        ? mongoose.trusted({ $in: ["draft", "published"] })
-        : "published",
-      ...(includeDrafts ? {} : { "compliance.reviewed": true }),
+      status: "published",
     })
       .select("_id slug name media status")
       .lean(),
     VariantModel.find({
       _id: mongoose.trusted({ $in: variantIds }),
       active: true,
-      ...(includeDrafts ? {} : { isDemoVariant: false }),
+      isDemoVariant: mongoose.trusted({ $ne: true }),
     })
       .select("_id productId label sku pricePaise stock active")
       .lean(),
@@ -323,7 +359,11 @@ export async function createOrReuseWhatsAppOrder(params: {
   }
 
   // Prevent duplicate orders via idempotency key or active matching fingerprint
-  const fingerprint = computeCartFingerprint(normalizedLines, params.locale);
+  const fingerprint = computeCartFingerprint(
+    normalizedLines,
+    params.locale,
+    pincodeResult.pincode
+  );
   if (params.idempotencyKey) {
     const byIdem = await OrderModel.findOne({
       idempotencyKey: params.idempotencyKey,
@@ -372,6 +412,12 @@ export async function createOrReuseWhatsAppOrder(params: {
     locale: params.locale,
     lines: verifiedOrderLines,
     cartFingerprint: fingerprint,
+    addressSnapshot: {
+      city: pincodeResult.district,
+      district: pincodeResult.district,
+      state: pincodeResult.state,
+      pincode: pincodeResult.pincode,
+    },
     amounts: {
       subtotalPaise,
       shippingPaise: 0,

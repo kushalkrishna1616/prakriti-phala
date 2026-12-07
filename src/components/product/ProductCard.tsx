@@ -88,7 +88,7 @@ export function ProductCard({
     if (!activeVariant) return;
     addToCartPreview(
       product,
-      `${product.name.en} (${activeVariant.label}) added to preview bag`,
+      `${product.name.en} (${activeVariant.label}) added to bag`,
       activeVariant.id,
       1
     );
@@ -257,7 +257,11 @@ export function ProductCard({
             </span>
             <PriceDisplay
               amountPaise={activeVariant?.pricePaise}
-              demoLabel={t("demoPriceLabel")}
+              isDemo={
+                product.status !== "published" ||
+                Boolean(activeVariant?.isDemoVariant)
+              }
+              demoLabel={t("draftBadge")}
               size="sm"
             />
           </div>
@@ -281,7 +285,7 @@ export function ProductCard({
                   e.stopPropagation();
                   moveWishlistToCart(
                     product,
-                    `${product.name.en} moved to preview bag`
+                    `${product.name.en} moved to bag`
                   );
                 }}
                 className="flex-1 min-h-[44px] rounded-full bg-spice-600 px-3 text-xs font-semibold text-ivory-100 hover:bg-spice-700 cursor-pointer"
@@ -301,17 +305,23 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleAdd}
-              disabled={isOutOfStock}
+              disabled={
+                product.status !== "published" ||
+                Boolean(activeVariant?.isDemoVariant) ||
+                isOutOfStock
+              }
               className={cn(
                 "w-full min-h-[44px] rounded-full px-3 text-xs font-semibold tracking-wide transition-colors inline-flex items-center justify-center gap-1.5",
-                isOutOfStock
+                product.status !== "published" || isOutOfStock
                   ? "bg-ivory-300 text-brown-700 cursor-not-allowed opacity-75"
                   : justAdded
                     ? "bg-forest-700 text-ivory-100 cursor-pointer"
                     : "bg-spice-600 text-ivory-100 hover:bg-spice-700 cursor-pointer"
               )}
             >
-              {isOutOfStock ? (
+              {product.status !== "published" ? (
+                <span>Unavailable</span>
+              ) : isOutOfStock ? (
                 <span>Out of Stock</span>
               ) : justAdded ? (
                 <>

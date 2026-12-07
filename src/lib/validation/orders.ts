@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ORDER_STATUS_VALUES } from "../../models/Order.ts";
+import { normalizeWhatsAppNumber } from "../whatsapp/order-message.ts";
 import { objectIdStringSchema } from "./auth.ts";
 
 export const whatsappOrderCreateSchema = z
@@ -16,6 +17,10 @@ export const whatsappOrderCreateSchema = z
       )
       .min(1, "Your cart is empty.")
       .max(30),
+    pincode: z
+      .string()
+      .trim()
+      .regex(/^[1-9]\d{5}$/, "Please enter a valid 6-digit PIN code."),
     locale: z.enum(["en", "te"]).default("en"),
     idempotencyKey: z
       .string()
@@ -59,9 +64,8 @@ export const whatsappSettingsSchema = z
       .max(24)
       .nullable()
       .transform((val) => {
-        if (!val) return null;
-        const digits = val.replace(/\D/g, "");
-        return digits.length > 0 ? digits : null;
+        if (!val || !val.trim()) return null;
+        return normalizeWhatsAppNumber(val) ?? "__INVALID__";
       }),
     orderExpiryHours: z.number().int().min(1).max(720).default(48),
     greetingEn: z.string().trim().min(1).max(300),
@@ -71,14 +75,15 @@ export const whatsappSettingsSchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
-    if (data.businessNumber && (data.businessNumber.length < 8 || data.businessNumber.length > 15)) {
+    if (data.businessNumber === "__INVALID__") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Business WhatsApp number must contain 8 to 15 digits including country code (e.g. 9198XXXXXXXX).",
+        message:
+          "Enter a valid Indian mobile number (with or without +91) or international WhatsApp number.",
         path: ["businessNumber"],
       });
     }
-    if (data.enabled && !data.businessNumber) {
+    if (data.enabled && (!data.businessNumber || data.businessNumber === "__INVALID__")) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Enter a valid business WhatsApp number before enabling WhatsApp ordering.",

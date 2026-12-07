@@ -18,9 +18,9 @@ interface PriceDisplayProps {
 export function PriceDisplay({
   amountPaise,
   prefix,
-  isDemo = true,
-  demoLabel = "Demo",
-  placeholderText = "₹[PLACEHOLDER]",
+  isDemo = false,
+  demoLabel = "Draft",
+  placeholderText = "Price to be confirmed",
   size = "md",
   className,
 }: PriceDisplayProps) {

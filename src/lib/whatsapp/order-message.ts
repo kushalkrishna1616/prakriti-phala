@@ -13,16 +13,42 @@ export interface WhatsAppMessageConfig {
   closingTe?: string | null;
 }
 
+export interface WhatsAppDeliveryLocation {
+  pincode: string;
+  district: string;
+  state: string;
+}
+
 /**
  * Normalizes a business WhatsApp phone number to digits-only format with country code
- * (required by https://wa.me/<digits>). Never hardcodes a fallback phone number.
+ * (required by https://wa.me/<digits>). Supports Indian mobile numbers entered with
+ * or without +91 / 91 / leading 0 (e.g. 98XXXXXXXX, 098XXXXXXXX, +91 98XXXXXXXX -> 9198XXXXXXXX).
+ * Never hardcodes a fallback phone number.
  */
 export function normalizeWhatsAppNumber(
   raw: string | null | undefined
 ): string | null {
   if (!raw) return null;
   const digits = raw.replace(/\D/g, "");
-  if (digits.length < 8 || digits.length > 15) return null;
+  if (!digits) return null;
+
+  // 10-digit Indian mobile number (starts with 6-9) -> prepend 91
+  if (/^[6-9]\d{9}$/.test(digits)) {
+    return `91${digits}`;
+  }
+  // 11-digit Indian local format with leading 0 (0 + 10-digit mobile) -> replace 0 with 91
+  if (/^0[6-9]\d{9}$/.test(digits)) {
+    return `91${digits.slice(1)}`;
+  }
+  // 12-digit Indian number with 91 prefix
+  if (/^91[6-9]\d{9}$/.test(digits)) {
+    return digits;
+  }
+
+  // Other international numbers must not start with 0 and must be 8-15 digits
+  if (digits.startsWith("0") || digits.length < 8 || digits.length > 15) {
+    return null;
+  }
   return digits;
 }
 
@@ -41,6 +67,7 @@ export function buildWhatsAppOrderMessage(params: {
   subtotalPaise: number;
   deliveryPaise?: number | null;
   deliveryConfirmed?: boolean;
+  deliveryLocation?: WhatsAppDeliveryLocation | null;
   config?: WhatsAppMessageConfig;
 }): string {
   const isTe = params.locale === "te";
@@ -82,6 +109,12 @@ export function buildWhatsAppOrderMessage(params: {
     ? `${isTe ? "*డెలివరీ ఛార్జీలు:*" : "*Delivery Charges:*"} ${formatRupeesFromPaise(params.deliveryPaise ?? 0)}`
     : `${isTe ? "*డెలివరీ ఛార్జీలు:*" : "*Delivery Charges:*"} ${isTe ? "నిర్ధారించబడాలి" : "To be confirmed"}`;
 
+  const locationLine = params.deliveryLocation?.pincode
+    ? isTe
+      ? `*డెలివరీ పిన్‌కోడ్:* ${params.deliveryLocation.pincode}${params.deliveryLocation.district && params.deliveryLocation.state ? ` (${params.deliveryLocation.district}, ${params.deliveryLocation.state})` : ""}`
+      : `*Delivery Location:* ${params.deliveryLocation.pincode}${params.deliveryLocation.district && params.deliveryLocation.state ? ` (${params.deliveryLocation.district}, ${params.deliveryLocation.state})` : ""}`
+    : null;
+
   if (isTe) {
     return [
       "🌿 *కొత్త ప్రకృతి ఫల ఆర్డర్*",
@@ -94,6 +127,7 @@ export function buildWhatsAppOrderMessage(params: {
       "",
       itemBlocks.join("\n\n"),
       "",
+      ...(locationLine ? [locationLine] : []),
       `*మొత్తం వస్తువులు:* ${totalItems}`,
       `*ఉపమొత్తం:* ${formatRupeesFromPaise(params.subtotalPaise)}`,
       deliveryLine,
@@ -113,6 +147,7 @@ export function buildWhatsAppOrderMessage(params: {
     "",
     itemBlocks.join("\n\n"),
     "",
+    ...(locationLine ? [locationLine] : []),
     `*Total Items:* ${totalItems}`,
     `*Subtotal:* ${formatRupeesFromPaise(params.subtotalPaise)}`,
     deliveryLine,

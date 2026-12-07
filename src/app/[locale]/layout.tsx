@@ -62,7 +62,7 @@ const notoSansTelugu = Noto_Sans_Telugu({
 export const metadata: Metadata = {
   title: "Prakriti Phala (ప్రకృతి ఫల) — Traditional Indian Podulu & Palukulu",
   description:
-    "Phase 1 storefront preview for Prakriti Phala: traditional Indian powders (Podulu) and flakes (Palukulu).",
+    "Prakriti Phala: traditional Indian powders (Podulu) and flakes (Palukulu) handcrafted for the modern kitchen.",
 };
 
 export function generateStaticParams() {

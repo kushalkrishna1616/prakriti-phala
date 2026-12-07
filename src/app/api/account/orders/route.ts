@@ -31,6 +31,15 @@ export async function GET() {
     return NextResponse.json({
       orders: orders.map((o) => {
         const locale = (o.locale === "te" ? "te" : "en") as "en" | "te";
+        const deliveryLocation =
+          o.addressSnapshot?.pincode && o.addressSnapshot?.state
+            ? {
+                pincode: o.addressSnapshot.pincode,
+                district:
+                  o.addressSnapshot.district || o.addressSnapshot.city || "",
+                state: o.addressSnapshot.state,
+              }
+            : null;
         const message = buildWhatsAppOrderMessage({
           orderNumber: o.number,
           locale,
@@ -44,6 +53,7 @@ export async function GET() {
           subtotalPaise: o.amounts.subtotalPaise,
           deliveryPaise: o.amounts.shippingPaise ?? 0,
           deliveryConfirmed: Boolean(o.amounts.deliveryConfirmed),
+          deliveryLocation,
           config: settings,
         });
 
@@ -57,6 +67,7 @@ export async function GET() {
           number: o.number,
           orderSource: o.orderSource ?? "whatsapp",
           status: o.status,
+          deliveryLocation,
           amounts: {
             subtotalPaise: o.amounts.subtotalPaise,
             shippingPaise: o.amounts.shippingPaise ?? 0,

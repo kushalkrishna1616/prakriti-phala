@@ -5,7 +5,7 @@
     "tagline": "Traditional Indian Podulu & Palukulu"
   },
   "announcement": {
-    "text": "Free shipping above ₹[PLACEHOLDER]",
+    "text": "Handcrafted Podulu & Palukulu · Direct WhatsApp Ordering across KA, TN & AP",
     "dismiss": "Dismiss announcement"
   },
   "nav": {
@@ -17,15 +17,15 @@
     "faq": "FAQ",
     "search": "Search",
     "searchPlaceholder": "Search powders or flakes…",
-    "searchPreviewNotice": "Preview search over the 17 draft products",
+    "searchPreviewNotice": "Search traditional powders and flakes",
     "viewAllResults": "View full search results",
     "wishlist": "Wishlist",
     "account": "Account",
     "cart": "Cart",
     "menu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
-    "featuredInMenu": "Catalogue Preview",
-    "featuredMenuCaption": "All 17 items are staged as draft records pending brand pricing & photography.",
+    "featuredInMenu": "Prakriti Phala Pantry",
+    "featuredMenuCaption": "Traditional Indian powders and dried flakes.",
     "allProducts": "All Products (17)",
     "allPodulu": "All Podulu (11)",
     "allPalukulu": "All Palukulu (6)"
@@ -41,7 +41,7 @@
     "eyebrow": "Traditional Indian Podulu & Palukulu",
     "headlineEn": "From the Kitchen of Tradition.",
     "headlineTe": "సంప్రదాయ వంటింటి నుండి",
-    "subcopy": "Traditional Indian powders and dried flakes presented with calm precision. Catalogue pricing, weights, and photography are in preview while brand records are finalized.",
+    "subcopy": "Traditional Indian powders and dried flakes prepared with calm precision from the heritage kitchen.",
     "shopPowders": "Shop Powders",
     "shopFlakes": "Shop Flakes",
     "scrollHint": "Scroll",
@@ -71,49 +71,49 @@
     "imagePlaceholder": "4:5 Editorial Scenography Placeholder"
   },
   "catalogue": {
-    "featuredEyebrow": "Curated Preview",
+    "featuredEyebrow": "Curated Selection",
     "featuredTitle": "Featured",
     "featuredTelugu": "ఎంపిక చేసినవి",
-    "allEyebrow": "Complete Preview Catalogue",
-    "allTitle": "All 17 Traditional Varieties",
-    "allSubtitle": "Every item below is a draft preview record from the specification. Demo weights and prices are for Phase 2 preview only; no ingredients, certifications, or health claims are invented.",
-    "filterAll": "All (17)",
-    "filterPodulu": "Podulu (11)",
-    "filterPalukulu": "Palukulu (6)",
+    "allEyebrow": "Complete Pantry",
+    "allTitle": "Traditional Varieties",
+    "allSubtitle": "Explore finely ground powders (Podulu) and sun-dried flakes (Palukulu) crafted in small batches.",
+    "filterAll": "All Varieties",
+    "filterPodulu": "Podulu",
+    "filterPalukulu": "Palukulu",
     "draftBadge": "Draft",
-    "demoPriceLabel": "Demo",
-    "priceNotSet": "₹[PLACEHOLDER]",
-    "weightPlaceholder": "Weight [PLACEHOLDER]",
-    "selectWeight": "Select Demo Weight",
-    "quickAdd": "Preview Add",
+    "demoPriceLabel": "Draft",
+    "priceNotSet": "Price to be confirmed",
+    "weightPlaceholder": "Weight to be confirmed",
+    "selectWeight": "Select Pack Weight",
+    "quickAdd": "Add to Bag",
     "addToCart": "Add to Cart",
     "added": "Added",
     "moveToCart": "Move to Cart",
     "quickViewLabel": "Quick view {name}",
-    "quickViewDisclaimer": "Development preview only: demo weights and prices are placeholders. Ingredients, intended use, storage, and shelf life await brand confirmation.",
+    "quickViewDisclaimer": "Please check your delivery PIN code before placing an order via WhatsApp.",
     "viewFullDetails": "View full product details",
     "openCart": "Open Cart Drawer",
     "wishlistAdd": "Add {name} to wishlist",
     "wishlistRemove": "Remove {name} from wishlist",
-    "photoPending": "Real Product Photo Pending",
-    "draftNote": "Draft preview — demo prices & weights"
+    "photoPending": "Product Photo Coming Soon",
+    "draftNote": "Draft preview"
   },
   "shopPage": {
-    "draftBanner": "Phase 2 Preview Catalogue — Demo Variants Only",
+    "draftBanner": "Fresh Traditional Pantry",
     "searchPlaceholder": "Search by English or Telugu name…",
     "clearSearch": "Clear search",
     "filtersBtn": "Filters",
     "filtersHeading": "Filter Varieties",
-    "filtersSubtitle": "Filter across the 17 draft products using development demo variants.",
+    "filtersSubtitle": "Filter across Podulu & Palukulu by category, pack weight, and price.",
     "filterCategory": "Category",
-    "allCategories": "All (17)",
-    "filterWeight": "Pack Weight (Demo)",
+    "allCategories": "All Varieties",
+    "filterWeight": "Pack Weight",
     "anyWeight": "All Weights",
-    "filterPrice": "Starting Price (Demo)",
+    "filterPrice": "Starting Price",
     "anyPrice": "All Prices",
-    "priceUnder180": "Under ₹180 (Demo)",
-    "price180To210": "₹180 – ₹210 (Demo)",
-    "priceAbove210": "Above ₹210 (Demo)",
+    "priceUnder180": "Under ₹180",
+    "price180To210": "₹180 – ₹210",
+    "priceAbove210": "Above ₹210",
     "clearFilters": "Clear all filters",
     "closeFilters": "Close filters",
     "applyFilters": "Show {count} items",
@@ -123,7 +123,7 @@
     "sortPriceDesc": "Price: High to Low",
     "sortNameAsc": "Name: A to Z",
     "sortNewest": "Newest",
-    "showingCount": "Showing {count} of 17 draft varieties",
+    "showingCount": "Showing {count} varieties",
     "emptyTitleTe": "ఫలితాలు కనుగొనబడలేదు",
     "emptyTitleEn": "No matching varieties found",
     "emptyBody": "Try clearing a filter or searching by another English or Telugu product name."
@@ -131,15 +131,15 @@
   "pdp": {
     "home": "Home",
     "shop": "Shop",
-    "weightLabel": "Pack Weight (Demo Preview)",
+    "weightLabel": "Pack Weight",
     "quantityLabel": "Quantity",
-    "gstPlaceholder": "Tax-inclusive status: [PLACEHOLDER: confirm GST treatment]",
-    "pincodeTitle": "Pincode Delivery Check",
+    "gstPlaceholder": "Applicable taxes confirmed at order confirmation",
+    "pincodeTitle": "Delivery PIN Code Check (KA, TN & AP)",
     "pincodePlaceholder": "Enter 6-digit pincode",
     "pincodeCheckBtn": "Check",
-    "pincodeHint": "[PLACEHOLDER: serviceability data source activates in Phase 4]",
-    "pincodePreviewResult": "Preview only: live pincode serviceability data source is not connected yet.",
-    "complianceBanner": "Compliance notice: Product intended use and label category are unconfirmed by the brand. Prakriti Phala does not recommend consumption or claim medicinal/health effects for unconfirmed items.",
+    "pincodeHint": "Check official India Post PIN code serviceability for Karnataka, Tamil Nadu & Andhra Pradesh.",
+    "pincodePreviewResult": "Enter your 6-digit PIN code to verify delivery availability.",
+    "complianceBanner": "Please review all packet details and confirm delivery charges with our team via WhatsApp before dispatch.",
     "accDescription": "Description",
     "accIngredients": "Ingredients & Allergen Information",
     "accStorage": "Storage & Shelf Life",
@@ -156,29 +156,29 @@
     "viewCategory": "View full category"
   },
   "wishlistPage": {
-    "previewBadge": "Local Browser Wishlist — Syncs on Login in Future Phase",
+    "previewBadge": "Saved Varieties · Order via WhatsApp",
     "title": "Saved Varieties",
-    "subtitle": "Products saved in your browser preview. Move items directly to your cart or open any product page.",
+    "subtitle": "Products saved in your wishlist. Move items directly to your bag or open any product page.",
     "emptyTitle": "No saved varieties yet",
     "emptyBody": "Tap the heart icon on any product card to save it here.",
     "browseBtn": "Explore Catalogue"
   },
   "cartPage": {
-    "previewBadge": "Local Browser Bag — Server Re-pricing & Razorpay in Phase 4",
-    "title": "Your Preview Bag",
-    "subtitle": "Quantities and demo weights persist in local storage across refreshes.",
-    "clearBag": "Clear preview bag",
-    "emptyTitle": "Your preview bag is empty",
-    "emptyBody": "Add any of the 17 draft varieties from the catalogue to test line totals and weight switching.",
+    "previewBadge": "WhatsApp Ordering · Server-Validated Prices",
+    "title": "Your Shopping Bag",
+    "subtitle": "Adjust weights or quantities and send your order directly via WhatsApp.",
+    "clearBag": "Clear bag",
+    "emptyTitle": "Your shopping bag is empty",
+    "emptyBody": "Explore our traditional Podulu and Palukulu to add packets to your bag.",
     "browseBtn": "Browse Catalogue",
     "remove": "Remove",
-    "summaryHeading": "Demo Order Summary",
-    "subtotal": "Demo Subtotal",
+    "summaryHeading": "Order Summary",
+    "subtotal": "Subtotal",
     "shippingLabel": "Shipping",
     "taxLabel": "GST / Taxes",
-    "pincodeLabel": "Pincode Estimate",
+    "pincodeLabel": "Delivery Pincode (KA, TN & AP)",
     "checkBtn": "Check",
-    "pincodeResult": "[PLACEHOLDER: shipping zones & pincode lookup activate in Phase 4]",
+    "pincodeResult": "We deliver across Karnataka, Tamil Nadu & Andhra Pradesh.",
     "demoNotice": "Subtotal is validated against live MongoDB product prices before your WhatsApp order is saved.",
     "checkoutDisabled": "Order via WhatsApp",
     "unitPrice": "Price / pack:",
@@ -187,84 +187,84 @@
   "story": {
     "eyebrow": "Our Story",
     "title": "A Quiet Heritage Kitchen",
-    "imageLabel": "4:5 Brand Photography [PLACEHOLDER]",
-    "imageHint": "Reserved for real photography of hands and a stoneware bowl.",
-    "p1": "[PLACEHOLDER: Founder or family origin — 2–3 verified sentences to be supplied by the brand.]",
-    "p2": "[PLACEHOLDER: How products are prepared — only confirmed preparation facts will appear here.]",
-    "p3": "[PLACEHOLDER: Where ingredients are sourced — only confirmed origin details will appear here.]",
-    "quote": "[PLACEHOLDER: Confirmed brand note or heritage reflection — no fabricated quotes.]"
+    "imageLabel": "Heritage Kitchen Photography",
+    "imageHint": "Traditional stoneware and kitchen craft imagery coming soon.",
+    "p1": "Brand origin details will be shared here directly by Prakriti Phala.",
+    "p2": "Verified preparation practices will be published here once confirmed by our kitchen team.",
+    "p3": "Ingredient sourcing details will be published here after confirmation.",
+    "quote": "Rooted in traditional Indian pantry craft."
   },
   "reviews": {
     "eyebrow": "Customer Reviews",
     "title": "Verified Impressions",
-    "badge": "Placeholder layout: reviews will appear after verified purchases",
+    "badge": "Reviews appear after verified purchases",
     "emptyTitle": "Be the first to share your experience",
-    "emptyBody": "Only verified, purchase-linked reviews approved by the brand appear here. No reviews are fabricated prior to launch.",
-    "emptyAction": "Reviews open after launch"
+    "emptyBody": "Only verified, purchase-linked reviews approved by the brand appear here.",
+    "emptyAction": "Reviews open after verified orders"
   },
   "faq": {
     "eyebrow": "Questions & Clarity",
     "title": "Frequently Asked Questions",
-    "subtitle": "Structural answers are ready; operational policy fields remain marked as placeholders until confirmed by the brand.",
+    "subtitle": "Answers about ordering via WhatsApp and delivery across Karnataka, Tamil Nadu & Andhra Pradesh.",
     "items": [
       {
         "q": "How do I choose a weight?",
-        "a": "Each product displays weight chips directly on its card and detail page. Selecting a weight updates the displayed price and cart selection. Development preview currently uses demo weights pending brand confirmation."
+        "a": "Each product displays pack weight options directly on its card and detail page. Selecting a weight updates the price and cart item automatically."
       },
       {
         "q": "Do you deliver to my pincode?",
-        "a": "A 6-digit pincode serviceability check will verify delivery availability on product pages, the cart, and checkout once shipping zones are configured by the brand."
+        "a": "We deliver across Karnataka, Tamil Nadu, and Andhra Pradesh. Enter your 6-digit Indian PIN code on any product page or in your cart to verify delivery eligibility."
       },
       {
         "q": "How long does delivery take?",
-        "a": "[PLACEHOLDER: Dispatch and delivery timelines to be confirmed by the brand before launch.]"
+        "a": "Dispatch timelines and delivery charges are confirmed directly with you on WhatsApp after placing an order request."
       },
       {
         "q": "What is your return and refund policy?",
-        "a": "[PLACEHOLDER: Return, cancellation, and refund terms pending legal review and brand confirmation.]"
+        "a": "Return and refund policy details are currently pending final brand confirmation."
       },
       {
         "q": "How should I store the product?",
-        "a": "[PLACEHOLDER: Brand to confirm product-specific storage guidance.]"
+        "a": "Product-specific storage instructions will be published once confirmed by the brand."
       },
       {
         "q": "What is the shelf life?",
-        "a": "[PLACEHOLDER: Brand to confirm verified shelf life per variety.]"
+        "a": "Verified shelf life per variety will be published once confirmed by the brand."
       },
       {
         "q": "What are the ingredients?",
-        "a": "Confirmed ingredient lists and allergen notes will be shown on each product's detail page once verified and published by the brand."
+        "a": "Confirmed ingredient lists and allergen notes will appear on each product detail page once finalized by the brand."
       },
       {
-        "q": "Is cash on delivery available?",
-        "a": "[PLACEHOLDER: Brand to confirm whether Cash on Delivery will be enabled alongside Razorpay online payments.]"
+        "q": "How do payments work right now?",
+        "a": "Orders are currently placed via WhatsApp where availability, delivery charges, and payment options are confirmed with you directly."
       },
       {
         "q": "How do I track my order?",
-        "a": "Once live orders are enabled, registered customers can track status timelines in Account Orders, and guests can look up shipments using their order ID and email or phone."
+        "a": "Signed-in customers can view order statuses, delivery charges, and courier tracking numbers anytime in Account → My Orders."
       }
     ]
   },
   "footer": {
-    "description": "[PLACEHOLDER: One-line brand description to be approved by Prakriti Phala.]",
-    "socialNote": "Social channels [PLACEHOLDER URLs]",
+    "description": "Traditional Indian Podulu & Palukulu handcrafted by Prakriti Phala.",
+    "socialNote": "Connect with us on WhatsApp",
     "shopHeading": "Shop",
     "allProducts": "All Products",
     "helpHeading": "Help",
-    "trackOrder": "Track Order (Phase 4)",
-    "shipping": "Shipping [LEGAL REVIEW]",
-    "returns": "Returns [LEGAL REVIEW]",
-    "contact": "Contact [PLACEHOLDER]",
+    "trackOrder": "My Orders",
+    "shipping": "Shipping (KA, TN & AP)",
+    "returns": "Returns Policy Pending",
+    "contact": "Contact on WhatsApp",
     "companyHeading": "Company",
-    "terms": "Terms [LEGAL REVIEW]",
-    "privacy": "Privacy [LEGAL REVIEW]",
-    "refundPolicy": "Refund Policy [LEGAL REVIEW]",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "refundPolicy": "Refund Policy",
     "copyright": "© {year} Prakriti Phala",
-    "fssai": "FSSAI Lic. No. [PLACEHOLDER: only if held]",
-    "gstin": "GSTIN [PLACEHOLDER]",
-    "address": "Registered address [PLACEHOLDER]",
-    "paymentsLabel": "Planned payment methods (Razorpay — Phase 4):",
-    "paymentMethods": "UPI · Cards · Netbanking · Wallets",
+    "fssai": "FSSAI details published if applicable",
+    "gstin": "Tax & invoice details confirmed per order",
+    "address": "Prakriti Phala, India",
+    "paymentsLabel": "Ordering & payment:",
+    "paymentMethods": "WhatsApp Ordering · Verified Bank / UPI on confirmation",
     "reduceMotion": "Reduce motion",
     "reduceMotionOn": "On",
     "reduceMotionOff": "Off"
@@ -274,32 +274,32 @@
     "pillPrefix": "Ask",
     "pillTelugu": "అడగండి",
     "panelTitle": "Prakriti Phala Assistant",
-    "aiBadge": "AI assistant · UI Preview",
+    "aiBadge": "Store Assistant · Preview",
     "close": "Close assistant",
-    "previewNotice": "Phase 1-2 UI Preview — Live Gemini grounding and store retrieval will connect in Phase 6. No live AI responses are generated yet.",
-    "welcome": "Namaskaram. This assistant panel is staged for English and Telugu support. In Phase 6, it will answer strictly from verified store records.",
-    "inputPlaceholder": "Ask about Podulu or Palukulu (preview)…",
+    "previewNotice": "Automated AI replies are currently offline. Please use the WhatsApp button for direct assistance.",
+    "welcome": "Namaskaram. Please use the green WhatsApp chat button or place your order from the cart for live support.",
+    "inputPlaceholder": "Type a question (live AI coming soon)…",
     "send": "Send",
-    "disclaimer": "AI assistant preview. Answers may contain errors; product facts will rely solely on verified brand fields.",
-    "previewReply": "Preview mode: \"{query}\" was received locally. Live Gemini search over products, FAQs, and policies is scheduled for Phase 6."
+    "disclaimer": "Live AI assistant is coming soon. Please contact us via WhatsApp for confirmed order details.",
+    "previewReply": "Received: \"{query}\". For live product and order assistance, please message us directly on WhatsApp."
   },
   "cartDrawer": {
-    "title": "Preview Bag",
-    "subtitle": "Local browser preview — server pricing and checkout activate in Phase 4.",
-    "emptyTitle": "Your preview bag is empty",
-    "emptyBody": "Add any draft product to inspect weight switching, quantities, and demo subtotals.",
+    "title": "Shopping Bag",
+    "subtitle": "Verify your PIN code and send your order directly via WhatsApp.",
+    "emptyTitle": "Your shopping bag is empty",
+    "emptyBody": "Add any Podulu or Palukulu variety to review pack weights and order via WhatsApp.",
     "browseCatalogue": "Browse Catalogue",
     "viewFullCart": "View Full Cart Page",
     "close": "Close bag",
     "remove": "Remove",
-    "subtotal": "Demo Subtotal",
+    "subtotal": "Subtotal",
     "checkoutDisabled": "Order via WhatsApp",
-    "priceNotice": "Prices and quantities are validated server-side when you open WhatsApp to send your order.",
+    "priceNotice": "Prices, stock, and delivery eligibility are validated on the server before WhatsApp opens.",
     "unitPrice": "Price / pack:"
   },
   "wishlistDrawer": {
-    "title": "Saved Preview Items",
-    "subtitle": "Saved locally in this browser; ready for database sync after auth.",
+    "title": "Saved Items",
+    "subtitle": "Your saved Prakriti Phala selections.",
     "emptyTitle": "No saved items yet",
     "emptyBody": "Tap the heart on any product card to save it here.",
     "moveToCart": "Move to Cart",
@@ -307,8 +307,8 @@
     "close": "Close wishlist"
   },
   "previewNotice": {
-    "accountToast": "Account authentication (Auth.js) is scheduled for a later phase.",
-    "phase1Badge": "Phase 2 Frontend Preview"
+    "accountToast": "Please sign in to access saved addresses and order history.",
+    "phase1Badge": "Prakriti Phala Storefront"
   },
   "auth": {
     "brandEyebrow": "Prakriti Phala Account",
@@ -412,6 +412,6 @@
     "openCart": "Open Bag",
     "ordersHeading": "Order History",
     "ordersEmptyTitle": "No orders yet",
-    "ordersEmptyBody": "Live Razorpay checkout and order tracking activate in the upcoming payments phase. Your saved bag items and delivery addresses are preserved here."
+    "ordersEmptyBody": "Orders placed via WhatsApp appear here once submitted from your bag."
   }
 }

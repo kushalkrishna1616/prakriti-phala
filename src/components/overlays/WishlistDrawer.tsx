@@ -77,6 +77,7 @@ export function WishlistDrawer({ products }: { products: ProductRecord[] }) {
                       <div className="mt-1.5">
                         <PriceDisplay
                           amountPaise={getStartingDemoPricePaise(item)}
+                          isDemo={item.status !== "published"}
                           prefix="From"
                           size="sm"
                         />
@@ -102,7 +103,7 @@ export function WishlistDrawer({ products }: { products: ProductRecord[] }) {
                     onClick={() =>
                       moveWishlistToCart(
                         item,
-                        `${item.name.en} moved to preview bag`
+                        `${item.name.en} moved to bag`
                       )
                     }
                     className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full bg-spice-600 px-4 text-xs font-semibold text-ivory-100 hover:bg-spice-700 cursor-pointer"

@@ -44,8 +44,11 @@ const hasRealMongoUri = Boolean(
 );
 
 describe("Phase 8 WhatsApp Message & Settings Validation", () => {
-  it("normalizes business WhatsApp numbers without hardcoded fallbacks", () => {
+  it("normalizes Indian & international business WhatsApp numbers without hardcoded fallbacks", () => {
     assert.equal(normalizeWhatsAppNumber("+91 98765 43210"), "919876543210");
+    assert.equal(normalizeWhatsAppNumber("9876543210"), "919876543210");
+    assert.equal(normalizeWhatsAppNumber("09876543210"), "919876543210");
+    assert.equal(normalizeWhatsAppNumber("919876543210"), "919876543210");
     assert.equal(normalizeWhatsAppNumber("12345"), null);
     assert.equal(normalizeWhatsAppNumber(""), null);
     assert.equal(normalizeWhatsAppNumber(null), null);
@@ -227,12 +230,13 @@ describe(
       );
       const disabledAttempt = await createOrReuseWhatsAppOrder({
         lines: [{ productId: String(prod._id), variantId: String(v1._id), quantity: 1 }],
+        pincode: "560071",
         locale: "en",
       });
       assert.equal(disabledAttempt.ok, false);
       if (!disabledAttempt.ok) assert.equal(disabledAttempt.status, 503);
 
-      // 2. Enable business number in MongoDB
+      // 2. Enable business number in MongoDB (entered as 10-digit -> normalized via schema)
       await SettingModel.findOneAndUpdate(
         { key: "global" },
         {
@@ -245,18 +249,49 @@ describe(
         { upsert: true }
       );
 
+      // 2b. Unsupported & invalid PIN codes rejected server-side
+      const tsReject = await createOrReuseWhatsAppOrder({
+        lines: [{ productId: String(prod._id), variantId: String(v1._id), quantity: 1 }],
+        pincode: "500001",
+        locale: "en",
+      });
+      assert.equal(tsReject.ok, false);
+      if (!tsReject.ok) assert.equal(tsReject.status, 400);
+
+      // 2c. Demo variant / draft product strictly blocked even in development
+      const draftDemoAttempt = await VariantModel.create({
+        productId: prod._id,
+        label: "Demo 50g",
+        grams: 50,
+        sku: `WAT-DEMO-${ts}`,
+        pricePaise: 5000,
+        stock: 10,
+        isDefault: false,
+        active: true,
+        isDemoVariant: true,
+      });
+      const demoOrderReject = await createOrReuseWhatsAppOrder({
+        lines: [{ productId: String(prod._id), variantId: String(draftDemoAttempt._id), quantity: 1 }],
+        pincode: "560071",
+        locale: "en",
+      });
+      assert.equal(demoOrderReject.ok, false);
+      await VariantModel.deleteOne({ _id: draftDemoAttempt._id });
+
       // 3. Out-of-stock variant blocked cleanly
       const oosAttempt = await createOrReuseWhatsAppOrder({
         lines: [{ productId: String(prod._id), variantId: String(v2._id), quantity: 1 }],
+        pincode: "560071",
         locale: "en",
       });
       assert.equal(oosAttempt.ok, false);
       if (!oosAttempt.ok) assert.equal(oosAttempt.status, 409);
 
-      // 4. Create multi-quantity WhatsApp order & verify server-computed price + NO premature stock deduction
+      // 4. Create multi-quantity WhatsApp order & verify server-computed price + PIN location + NO premature stock deduction
       const idemKey = `test_idem_${ts}`;
       const orderAttempt = await createOrReuseWhatsAppOrder({
         lines: [{ productId: String(prod._id), variantId: String(v1._id), quantity: 2 }],
+        pincode: "560071",
         locale: "en",
         userId: String(fakeCustomerId),
         idempotencyKey: idemKey,
@@ -266,6 +301,9 @@ describe(
       assert.equal(orderAttempt.reused, false);
       assert.equal(orderAttempt.order.subtotalPaise, 18000);
       assert.equal(orderAttempt.order.status, "pending_whatsapp");
+      assert.equal(orderAttempt.order.deliveryLocation?.pincode, "560071");
+      assert.equal(orderAttempt.order.deliveryLocation?.state, "Karnataka");
+      assert.ok(orderAttempt.order.message.includes("560071"));
       createdOrderIds.push(new mongoose.Types.ObjectId(orderAttempt.order.id));
 
       const v1AfterOpen = await VariantModel.findById(v1._id).lean();
@@ -274,6 +312,7 @@ describe(
       // 5. Duplicate click prevention via idempotency & matching fingerprint
       const dupAttempt = await createOrReuseWhatsAppOrder({
         lines: [{ productId: String(prod._id), variantId: String(v1._id), quantity: 2 }],
+        pincode: "560071",
         locale: "en",
         userId: String(fakeCustomerId),
       });
@@ -320,6 +359,7 @@ describe(
       // 9. Expired order sweep marks overdue pending order as expired
       const overdueOrder = await createOrReuseWhatsAppOrder({
         lines: [{ productId: String(prod._id), variantId: String(v1._id), quantity: 1 }],
+        pincode: "520001",
         locale: "te",
         guestClientKey: `guest_${ts}`,
       });

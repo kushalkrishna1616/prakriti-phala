@@ -40,6 +40,12 @@ export interface AdminOrderDetail {
     quantity: number;
     subtotalPaise: number;
   }>;
+  addressSnapshot?: {
+    pincode?: string;
+    district?: string;
+    state?: string;
+    city?: string;
+  } | null;
   payment: {
     provider: string;
     status: string;
@@ -352,6 +358,16 @@ export function AdminOrdersSection({
                   <strong className="text-brown-900">
                     {formatRupeesFromPaise(order.amounts.totalPaise)}
                   </strong>{" "}
+                  {order.addressSnapshot?.pincode && (
+                    <>
+                      · PIN:{" "}
+                      <strong className="text-forest-800">
+                        {order.addressSnapshot.pincode}
+                      </strong>{" "}
+                      ({order.addressSnapshot.district || order.addressSnapshot.city},{" "}
+                      {order.addressSnapshot.state})
+                    </>
+                  )}{" "}
                   · {new Date(order.createdAt).toLocaleString()}
                 </p>
 
@@ -402,6 +418,14 @@ export function AdminOrdersSection({
                     ? `${selectedOrder.customer.name} (${selectedOrder.customer.email})`
                     : "Guest Customer"}
                 </p>
+                {selectedOrder.addressSnapshot?.pincode && (
+                  <p className="mt-1 text-xs font-medium text-forest-800">
+                    Verified Delivery: {selectedOrder.addressSnapshot.pincode} —{" "}
+                    {selectedOrder.addressSnapshot.district ||
+                      selectedOrder.addressSnapshot.city}
+                    , {selectedOrder.addressSnapshot.state}
+                  </p>
+                )}
               </div>
               <button
                 type="button"

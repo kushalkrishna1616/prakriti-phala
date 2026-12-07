@@ -160,7 +160,11 @@ function QuickViewBody({
 
           <PriceDisplay
             amountPaise={activeVariant?.pricePaise}
-            demoLabel={t("demoPriceLabel")}
+            isDemo={
+              product.status !== "published" ||
+              Boolean(activeVariant?.isDemoVariant)
+            }
+            demoLabel={t("draftBadge")}
             size="lg"
           />
 
@@ -181,10 +185,23 @@ function QuickViewBody({
             <Button
               type="button"
               variant="primary"
+              disabled={
+                product.status !== "published" ||
+                Boolean(activeVariant?.isDemoVariant) ||
+                (activeVariant !== null &&
+                  typeof activeVariant.stock === "number" &&
+                  activeVariant.stock <= 0)
+              }
               onClick={handleAdd}
               className="flex-1 min-w-[160px]"
             >
-              {addedFeedback ? (
+              {product.status !== "published" ? (
+                <span>Unavailable</span>
+              ) : activeVariant !== null &&
+                typeof activeVariant.stock === "number" &&
+                activeVariant.stock <= 0 ? (
+                <span>Out of Stock</span>
+              ) : addedFeedback ? (
                 <>
                   <Check className="h-4 w-4 stroke-[2]" />
                   <span>{t("added")}</span>

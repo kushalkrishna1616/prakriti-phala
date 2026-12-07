@@ -63,16 +63,30 @@ export function AdminWhatsAppSettingsCard({
           </h2>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-sm font-medium text-brown-900 cursor-pointer">
+        <label
+          className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-sm font-medium cursor-pointer transition-colors ${
+            value.enabled
+              ? "border-[#167A45]/40 bg-[#167A45]/10 text-[#126237]"
+              : "border-gold-500/60 bg-ivory-200 text-brown-900"
+          }`}
+        >
           <input
             type="checkbox"
             checked={value.enabled}
             onChange={(e) => onChange({ ...value, enabled: e.target.checked })}
             className="h-4 w-4 accent-[#167A45]"
           />
-          <span>Enable WhatsApp Ordering</span>
+          <span>
+            {value.enabled ? "WhatsApp Ordering Active" : "Enable WhatsApp Ordering"}
+          </span>
         </label>
       </div>
+
+      {normalizedDigits && !value.enabled && (
+        <div className="rounded-[10px] border border-gold-500/70 bg-ivory-200/85 px-4 py-2.5 text-xs text-brown-900">
+          Business number <strong>{normalizedDigits}</strong> is entered, but ordering is currently <strong>OFF</strong>. Turn on <strong>Enable WhatsApp Ordering</strong> above and click Save to activate customer orders.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -81,16 +95,22 @@ export function AdminWhatsAppSettingsCard({
           </label>
           <Input
             value={value.businessNumber ?? ""}
-            onChange={(e) =>
+            onChange={(e) => {
+              const raw = e.target.value;
+              const hadValidNumber = Boolean(normalizedDigits);
+              const nextValidNumber = Boolean(normalizeWhatsAppNumber(raw));
               onChange({
                 ...value,
-                businessNumber: e.target.value || null,
-              })
-            }
+                businessNumber: raw || null,
+                // Auto-enable on initial valid number entry so saving immediately activates ordering
+                enabled:
+                  !hadValidNumber && nextValidNumber ? true : value.enabled,
+              });
+            }}
             placeholder="e.g. 9198XXXXXXXX (digits only)"
           />
           <p className="text-xs text-brown-700">
-            Never hardcoded in code. Saved strictly in MongoDB settings.
+            Enter 10-digit Indian mobile (e.g. 98XXXXXXXX) or with +91 / 91. Normalized automatically and saved in MongoDB settings.
           </p>
         </div>
 

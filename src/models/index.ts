@@ -4,6 +4,7 @@ export { CartModel, type CartDoc } from "./Cart.ts";
 export { CategoryModel, type CategoryDoc } from "./Category.ts";
 export { MediaAssetModel, type MediaAssetDoc } from "./MediaAsset.ts";
 export { OrderModel, type OrderDoc } from "./Order.ts";
+export { PincodeModel, type PincodeDoc } from "./Pincode.ts";
 export { ProductModel, type ProductDoc } from "./Product.ts";
 export { ReviewModel, type ReviewDoc } from "./Review.ts";
 export { SettingModel, type SettingDoc } from "./Setting.ts";

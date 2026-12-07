@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { PincodeChecker } from "@/components/commerce/PincodeChecker";
 import { WhatsAppOrderButton } from "@/components/commerce/WhatsAppOrderButton";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
@@ -135,7 +136,14 @@ export function CartDrawer() {
 
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-brown-700">
                         <span>{t("unitPrice")}</span>
-                        <PriceDisplay amountPaise={variant.pricePaise} size="sm" />
+                        <PriceDisplay
+                          amountPaise={variant.pricePaise}
+                          isDemo={
+                            product.status !== "published" ||
+                            Boolean(variant.isDemoVariant)
+                          }
+                          size="sm"
+                        />
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-1">
@@ -154,6 +162,10 @@ export function CartDrawer() {
 
                         <PriceDisplay
                           amountPaise={lineDemoTotalPaise}
+                          isDemo={
+                            product.status !== "published" ||
+                            Boolean(variant.isDemoVariant)
+                          }
                           size="sm"
                         />
                       </div>
@@ -169,6 +181,7 @@ export function CartDrawer() {
           <p className="text-xs text-brown-700 leading-relaxed">
             {t("priceNotice")}
           </p>
+          <PincodeChecker compact />
           <div className="flex items-center justify-between text-sm font-semibold text-brown-900">
             <span>{t("subtotal")}</span>
             <PriceDisplay amountPaise={demoSubtotalPaise} size="md" />

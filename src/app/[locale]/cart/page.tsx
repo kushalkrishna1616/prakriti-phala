@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { MapPin, ShoppingBag, Trash2 } from "lucide-react";
+import { ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { PincodeChecker } from "@/components/commerce/PincodeChecker";
 import { WhatsAppOrderButton } from "@/components/commerce/WhatsAppOrderButton";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
@@ -10,7 +11,6 @@ import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Link } from "@/lib/i18n/navigation";
 
 export default function CartPage() {
@@ -26,18 +26,19 @@ export default function CartPage() {
     clearCartPreview,
   } = useStorePreview();
 
-  const [pincode, setPincode] = React.useState("");
-  const [pincodeChecked, setPincodeChecked] = React.useState(false);
-
   return (
     <div className="bg-ivory-100 py-10 sm:py-16">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8 xl:px-12">
         <div className="border-b border-ivory-300 pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
-            <Badge variant={currentUser ? "forest" : "placeholder"}>
+            <Badge variant="forest">
               {currentUser
-                ? "Synced Account Bag · Server-Validated Prices"
-                : "WhatsApp Ordering · Server-Validated Prices"}
+                ? locale === "te"
+                  ? "మీ ఖాతా సంచి · సర్వర్ ధృవీకరించిన ధరలు"
+                  : "Synced Account Bag · Live Storefront Pricing"
+                : locale === "te"
+                  ? "WhatsApp ఆర్డరింగ్ · సర్వర్ ధృవీకరించిన ధరలు"
+                  : "WhatsApp Ordering · Live Storefront Pricing"}
             </Badge>
             <h1 className="font-display text-3xl sm:text-4xl font-medium text-brown-900">
               {t("title")}
@@ -118,7 +119,14 @@ export default function CartPage() {
                           </p>
                           <div className="mt-1 flex items-center gap-1.5 text-xs text-brown-700">
                             <span>{t("unitPrice")}</span>
-                            <PriceDisplay amountPaise={variant.pricePaise} size="sm" />
+                            <PriceDisplay
+                              amountPaise={variant.pricePaise}
+                              isDemo={
+                                product.status !== "published" ||
+                                Boolean(variant.isDemoVariant)
+                              }
+                              size="sm"
+                            />
                             <span>· {variant.label}</span>
                           </div>
                         </div>
@@ -165,6 +173,10 @@ export default function CartPage() {
                             </span>
                             <PriceDisplay
                               amountPaise={lineDemoTotalPaise}
+                              isDemo={
+                                product.status !== "published" ||
+                                Boolean(variant.isDemoVariant)
+                              }
                               size="md"
                             />
                           </div>
@@ -190,51 +202,24 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between text-brown-700">
                     <span>{t("shippingLabel")}</span>
-                    <span>To be confirmed on WhatsApp</span>
+                    <span>
+                      {locale === "te"
+                        ? "WhatsApp లో నిర్ధారించబడుతుంది"
+                        : "To be confirmed on WhatsApp"}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-brown-700">
                     <span>{t("taxLabel")}</span>
-                    <span>[PLACEHOLDER]</span>
+                    <span>
+                      {locale === "te"
+                        ? "ఆర్డర్ తో నిర్ధారించబడుతుంది"
+                        : "Confirmed with order"}
+                    </span>
                   </div>
                 </div>
 
-                {/* Pincode Check Placeholder */}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setPincodeChecked(true);
-                  }}
-                  className="space-y-2"
-                >
-                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-forest-700">
-                    <MapPin className="h-3.5 w-3.5 stroke-[1.5]" />
-                    <span>{t("pincodeLabel")}</span>
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      value={pincode}
-                      onChange={(e) => {
-                        setPincode(
-                          e.target.value.replace(/\D/g, "").slice(0, 6)
-                        );
-                        setPincodeChecked(false);
-                      }}
-                      inputMode="numeric"
-                      autoComplete="postal-code"
-                      maxLength={6}
-                      placeholder="500001"
-                      className="h-11 bg-ivory-100"
-                    />
-                    <Button type="submit" variant="secondary" size="sm">
-                      {t("checkBtn")}
-                    </Button>
-                  </div>
-                  {pincodeChecked && (
-                    <p className="text-xs text-brown-700">
-                      {t("pincodeResult")}
-                    </p>
-                  )}
-                </form>
+                {/* Official India Post Pincode Serviceability Check */}
+                <PincodeChecker />
 
                 <p className="text-xs text-brown-700 leading-relaxed">
                   {t("demoNotice")}

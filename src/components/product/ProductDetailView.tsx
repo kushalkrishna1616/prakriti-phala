@@ -5,10 +5,10 @@ import {
   Check,
   ChevronRight,
   Heart,
-  MapPin,
   ShieldAlert,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { PincodeChecker } from "@/components/commerce/PincodeChecker";
 import { PlaceholderCard } from "@/components/product/PlaceholderCard";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -17,14 +17,8 @@ import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { StockBadge } from "@/components/product/StockBadge";
 import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { getDefaultVariant, getVariantById } from "@/lib/catalog/pricing";
 import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
@@ -56,8 +50,6 @@ export function ProductDetailView({
   );
   const [quantity, setQuantity] = React.useState(1);
   const [justAdded, setJustAdded] = React.useState(false);
-  const [pincode, setPincode] = React.useState("");
-  const [pincodeChecked, setPincodeChecked] = React.useState(false);
 
   const activeVariant = getVariantById(product, selectedVariantId);
   const isWishlisted = wishlistIds.includes(product.id);
@@ -169,7 +161,11 @@ export function ProductDetailView({
               <div className="pt-1 space-y-1">
                 <PriceDisplay
                   amountPaise={activeVariant?.pricePaise}
-                  demoLabel={tCat("demoPriceLabel")}
+                  isDemo={
+                    product.status !== "published" ||
+                    Boolean(activeVariant?.isDemoVariant)
+                  }
+                  demoLabel={tCat("draftBadge")}
                   size="lg"
                 />
                 <p className="text-xs text-brown-700">{t("gstPlaceholder")}</p>
@@ -182,9 +178,11 @@ export function ProductDetailView({
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brown-700">
                   {t("weightLabel")}
                 </span>
-                <span className="text-xs text-brown-700">
-                  SKU: {activeVariant?.sku ?? "DEMO"}
-                </span>
+                {activeVariant?.sku && (
+                  <span className="text-xs text-brown-700">
+                    SKU: {activeVariant.sku}
+                  </span>
+                )}
               </div>
               <WeightSelector
                 variants={product.variants}
@@ -207,16 +205,20 @@ export function ProductDetailView({
                   type="button"
                   variant="primary"
                   disabled={
-                    activeVariant !== null &&
-                    typeof activeVariant.stock === "number" &&
-                    activeVariant.stock <= 0
+                    product.status !== "published" ||
+                    Boolean(activeVariant?.isDemoVariant) ||
+                    (activeVariant !== null &&
+                      typeof activeVariant.stock === "number" &&
+                      activeVariant.stock <= 0)
                   }
                   onClick={handleAddToCart}
                   className="flex-1 min-w-[180px]"
                 >
-                  {activeVariant !== null &&
-                  typeof activeVariant.stock === "number" &&
-                  activeVariant.stock <= 0 ? (
+                  {product.status !== "published" ? (
+                    <span>Draft Preview Only</span>
+                  ) : activeVariant !== null &&
+                    typeof activeVariant.stock === "number" &&
+                    activeVariant.stock <= 0 ? (
                     <span>Out of Stock</span>
                   ) : justAdded ? (
                     <>
@@ -256,50 +258,18 @@ export function ProductDetailView({
               </div>
             </div>
 
-            {/* Pincode Delivery Check Placeholder */}
+            {/* Pincode Delivery Serviceability Check (KA, TN & AP) */}
             <div className="rounded-[14px] border border-ivory-300 bg-ivory-200/70 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-forest-700">
-                <MapPin className="h-4 w-4 stroke-[1.5]" />
-                <span>{t("pincodeTitle")}</span>
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setPincodeChecked(true);
-                }}
-                className="flex items-center gap-2"
-              >
-                <Input
-                  value={pincode}
-                  onChange={(e) => {
-                    setPincode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                    setPincodeChecked(false);
-                  }}
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={6}
-                  placeholder={t("pincodePlaceholder")}
-                  aria-label={t("pincodeTitle")}
-                  className="h-11 bg-ivory-100"
-                />
-                <Button type="submit" variant="secondary" size="sm">
-                  {t("pincodeCheckBtn")}
-                </Button>
-              </form>
-              <p className="text-xs text-brown-700">
-                {pincodeChecked
-                  ? t("pincodePreviewResult")
-                  : t("pincodeHint")}
-              </p>
+              <PincodeChecker />
             </div>
 
-            {/* Honest Compliance / Unconfirmed Intended Use Banner */}
+            {/* Honest Compliance Notice */}
             <div className="rounded-[14px] border border-dashed border-gold-500 bg-ivory-200/80 p-4 text-xs text-brown-700 flex items-start gap-3 leading-relaxed">
               <ShieldAlert className="h-4 w-4 shrink-0 text-gold-ink mt-0.5 stroke-[1.5]" />
               <p>{t("complianceBanner")}</p>
             </div>
 
-            {/* Product Details Accordion (Spec 5.2: PlaceholderCards until confirmed) */}
+            {/* Product Details Accordion */}
             <Accordion
               type="multiple"
               defaultValue={["description", "ingredients"]}
@@ -309,7 +279,7 @@ export function ProductDetailView({
                 <AccordionTrigger>{t("accDescription")}</AccordionTrigger>
                 <AccordionContent>
                   <PlaceholderCard
-                    label="Description [PLACEHOLDER]"
+                    label={t("accDescription")}
                     hint={t("placeholderDescription")}
                   />
                 </AccordionContent>
@@ -319,11 +289,11 @@ export function ProductDetailView({
                 <AccordionTrigger>{t("accIngredients")}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
                   <PlaceholderCard
-                    label="Ingredients [PLACEHOLDER: brand to confirm]"
+                    label={t("accIngredients")}
                     hint={t("placeholderIngredients")}
                   />
                   <PlaceholderCard
-                    label="Allergen Information [PLACEHOLDER: legally important]"
+                    label="Allergen Notice"
                     hint={t("placeholderAllergens")}
                   />
                 </AccordionContent>
@@ -333,11 +303,11 @@ export function ProductDetailView({
                 <AccordionTrigger>{t("accStorage")}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
                   <PlaceholderCard
-                    label="Storage [PLACEHOLDER: brand to confirm]"
+                    label="Storage Guidance"
                     hint={t("placeholderStorage")}
                   />
                   <PlaceholderCard
-                    label="Shelf Life [PLACEHOLDER: brand to confirm]"
+                    label="Shelf Life"
                     hint={t("placeholderShelfLife")}
                   />
                 </AccordionContent>
@@ -347,11 +317,11 @@ export function ProductDetailView({
                 <AccordionTrigger>{t("accNutritionFssai")}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
                   <PlaceholderCard
-                    label="Nutrition Information [PLACEHOLDER: only if lab-verified]"
+                    label="Nutrition Information"
                     hint={t("placeholderNutrition")}
                   />
                   <PlaceholderCard
-                    label="FSSAI & Packaging [PLACEHOLDER: only if held]"
+                    label="Packaging & Licence Details"
                     hint={t("placeholderFssai")}
                   />
                 </AccordionContent>

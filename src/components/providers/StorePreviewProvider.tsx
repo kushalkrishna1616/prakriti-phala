@@ -15,6 +15,10 @@ import type {
   ProductVariantRecord,
 } from "@/lib/catalog/types";
 import type { WhatsAppPublicSettings } from "@/lib/orders/whatsapp-order-service";
+import {
+  sanitizePincodeInput,
+  type PincodeLookupResult,
+} from "@/lib/shipping/pincode";
 
 export interface ResolvedCartItem {
   product: ProductRecord;
@@ -46,6 +50,12 @@ interface StorePreviewContextValue {
   cartCount: number;
   wishlistCount: number;
   demoSubtotalPaise: number;
+  pincodeInput: string;
+  pincodeResult: PincodeLookupResult | null;
+  pincodeChecking: boolean;
+  pincodeLookupError: string | null;
+  setDeliveryPincodeInput: (raw: string) => void;
+  checkDeliveryPincodeNow: (rawOverride?: string) => Promise<PincodeLookupResult | null>;
   isCartOpen: boolean;
   isWishlistOpen: boolean;
   isSearchOpen: boolean;
@@ -250,6 +260,114 @@ export function StorePreviewProvider({
 }) {
   const [signedOut, setSignedOut] = React.useState(false);
   const currentUser = signedOut ? null : initialUser;
+
+  const [pincodeInput, setPincodeInputState] = React.useState("");
+  const [pincodeResult, setPincodeResult] =
+    React.useState<PincodeLookupResult | null>(null);
+  const [pincodeChecking, setPincodeChecking] = React.useState(false);
+  const [pincodeLookupError, setPincodeLookupError] = React.useState<
+    string | null
+  >(null);
+
+  const setDeliveryPincodeInput = React.useCallback((raw: string) => {
+    setPincodeInputState(sanitizePincodeInput(raw));
+    setPincodeResult(null);
+    setPincodeLookupError(null);
+  }, []);
+
+  const checkDeliveryPincodeNow = React.useCallback(
+    async (rawOverride?: string): Promise<PincodeLookupResult | null> => {
+      const target = sanitizePincodeInput(
+        typeof rawOverride === "string" ? rawOverride : pincodeInput
+      );
+      setPincodeInputState(target);
+      setPincodeLookupError(null);
+
+      if (target.length !== 6 || !/^[1-9]\d{5}$/.test(target)) {
+        const invalidRes: PincodeLookupResult = {
+          pincode: target,
+          validFormat: false,
+          exists: false,
+          serviceable: false,
+          status: "invalid",
+          district: null,
+          state: null,
+          messageEn: "Please enter a valid PIN code.",
+          messageTe: "దయచేసి సరైన పిన్‌కోడ్ నమోదు చేయండి.",
+        };
+        setPincodeResult(invalidRes);
+        return invalidRes;
+      }
+
+      setPincodeChecking(true);
+      try {
+        const res = await fetch(
+          `/api/shipping/pincode?pincode=${encodeURIComponent(target)}`,
+          { cache: "no-store" }
+        );
+        const data = (await res.json()) as {
+          result?: PincodeLookupResult | null;
+          error?: string;
+        };
+
+        if (res.status === 503 || (!res.ok && !data.result)) {
+          setPincodeResult(null);
+          setPincodeLookupError(
+            data.error ??
+              "Unable to verify PIN code right now. Please try again."
+          );
+          return null;
+        }
+
+        if (data.result) {
+          setPincodeResult(data.result);
+          return data.result;
+        }
+
+        setPincodeLookupError("Unable to verify PIN code right now. Please try again.");
+        return null;
+      } catch {
+        setPincodeResult(null);
+        setPincodeLookupError(
+          "Unable to verify PIN code right now. Please check your connection and try again."
+        );
+        return null;
+      } finally {
+        setPincodeChecking(false);
+      }
+    },
+    [pincodeInput]
+  );
+
+  const [polledWhatsappSettings, setPolledWhatsappSettings] =
+    React.useState<WhatsAppPublicSettings | null>(null);
+  const liveWhatsappSettings = polledWhatsappSettings ?? whatsappSettings;
+
+  React.useEffect(() => {
+    let active = true;
+    async function refreshWhatsAppSettings() {
+      try {
+        const res = await fetch("/api/settings/whatsapp", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          whatsapp?: WhatsAppPublicSettings;
+        };
+        if (active && data.whatsapp) {
+          setPolledWhatsappSettings(data.whatsapp);
+        }
+      } catch {
+        // Ignore silent background settings refresh failures
+      }
+    }
+    void refreshWhatsAppSettings();
+    window.addEventListener("focus", refreshWhatsAppSettings);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshWhatsAppSettings);
+    };
+  }, []);
 
   const [serverCartLines, setServerCartLines] = React.useState<CartLineInput[]>(
     initialServerCart?.lines ?? EMPTY_CART
@@ -703,7 +821,7 @@ export function StorePreviewProvider({
     () => ({
       catalogProducts: products,
       catalogCategories: categories,
-      whatsappSettings,
+      whatsappSettings: liveWhatsappSettings,
       currentUser,
       cartLines,
       cartItems,
@@ -711,6 +829,12 @@ export function StorePreviewProvider({
       cartCount,
       wishlistCount: wishlistIds.length,
       demoSubtotalPaise,
+      pincodeInput,
+      pincodeResult,
+      pincodeChecking,
+      pincodeLookupError,
+      setDeliveryPincodeInput,
+      checkDeliveryPincodeNow,
       isCartOpen,
       isWishlistOpen,
       isSearchOpen,
@@ -735,13 +859,19 @@ export function StorePreviewProvider({
     [
       products,
       categories,
-      whatsappSettings,
+      liveWhatsappSettings,
       currentUser,
       cartLines,
       cartItems,
       wishlistIds,
       cartCount,
       demoSubtotalPaise,
+      pincodeInput,
+      pincodeResult,
+      pincodeChecking,
+      pincodeLookupError,
+      setDeliveryPincodeInput,
+      checkDeliveryPincodeNow,
       isCartOpen,
       isWishlistOpen,
       isSearchOpen,

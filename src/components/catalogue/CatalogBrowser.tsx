@@ -244,7 +244,7 @@ export function CatalogBrowser({
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8 xl:px-12">
         {/* Page Header */}
         <div className="border-b border-ivory-300 pb-8 space-y-3">
-          <Badge variant="placeholder">{t("draftBanner")}</Badge>
+          <Badge variant="forest">{t("draftBanner")}</Badge>
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium text-brown-900">
               {locale === "te" ? headingTe : headingEn}

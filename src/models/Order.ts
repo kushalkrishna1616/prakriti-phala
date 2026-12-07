@@ -85,6 +85,7 @@ const OrderSchema = new Schema(
       line1: { type: String, default: "" },
       line2: { type: String, default: "" },
       city: { type: String, default: "" },
+      district: { type: String, default: "" },
       state: { type: String, default: "" },
       pincode: { type: String, default: "" },
     },
