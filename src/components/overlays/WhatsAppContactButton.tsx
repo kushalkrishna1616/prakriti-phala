@@ -10,8 +10,8 @@ import {
 } from "@/lib/whatsapp/order-message";
 
 /**
- * Floating WhatsApp general enquiry button placed on bottom-left (above MobileTabBar)
- * so it never overlaps the bottom-right ChatWidget, navigation, or cart controls.
+ * Floating WhatsApp general enquiry button placed on bottom-right (above MobileTabBar)
+ * so it never overlaps navigation, cart drawers, or mobile bottom tabs.
  * Hidden automatically when no business WhatsApp number is configured.
  */
 export function WhatsAppContactButton() {
@@ -37,7 +37,7 @@ export function WhatsAppContactButton() {
           ? "WhatsApp లో మమ్మల్ని సంప్రదించండి"
           : "Chat with Prakriti Phala on WhatsApp"
       }
-      className="fixed bottom-20 left-4 z-30 inline-flex h-12 sm:h-12 items-center gap-2 rounded-full bg-[#167A45] px-4 text-xs sm:text-sm font-semibold text-ivory-100 shadow-lift border border-ivory-100/20 transition-transform hover:scale-[1.03] hover:bg-[#126237] sm:bottom-6 sm:left-6"
+      className="fixed bottom-20 right-4 z-40 inline-flex h-12 sm:h-12 items-center gap-2 rounded-full bg-[#167A45] px-4 text-xs sm:text-sm font-semibold text-ivory-100 shadow-lift border border-ivory-100/20 transition-transform hover:scale-[1.03] hover:bg-[#126237] sm:bottom-6 sm:right-6"
     >
       <WhatsAppGlyph className="h-5 w-5 shrink-0" />
       <span className="hidden sm:inline">

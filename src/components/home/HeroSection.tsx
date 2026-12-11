@@ -51,9 +51,6 @@ export function HeroSection() {
             <div className="relative mx-auto aspect-[4/3] sm:aspect-[5/4] lg:aspect-[4/4] max-w-[560px] rounded-[14px] border border-gold-500/40 bg-forest-800/85 p-5 sm:p-7 flex flex-col justify-between overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="placeholderDark">{t("stillLifeBadge")}</Badge>
-                <span className="text-[11px] uppercase tracking-[0.14em] text-ivory-200/70">
-                  LCP Frame Slot
-                </span>
               </div>
 
               {/* Architectural Still-Life SVG Composition (Bowl + Jar + Leaves + Spoon) */}

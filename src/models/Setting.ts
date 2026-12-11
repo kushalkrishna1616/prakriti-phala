@@ -25,6 +25,18 @@ const SettingSchema = new Schema(
       supportEmail: { type: String, default: null },
       whatsappUrl: { type: String, default: null },
     },
+    policies: {
+      aboutEn: { type: String, default: null },
+      aboutTe: { type: String, default: null },
+      shippingEn: { type: String, default: null },
+      shippingTe: { type: String, default: null },
+      returnsEn: { type: String, default: null },
+      returnsTe: { type: String, default: null },
+      privacyEn: { type: String, default: null },
+      privacyTe: { type: String, default: null },
+      termsEn: { type: String, default: null },
+      termsTe: { type: String, default: null },
+    },
     whatsappOrdering: {
       enabled: { type: Boolean, default: false },
       businessNumber: { type: String, default: null, trim: true },
@@ -50,8 +62,14 @@ const SettingSchema = new Schema(
     },
     announcementBar: {
       enabled: { type: Boolean, default: true },
-      en: { type: String, default: "Free shipping above ₹[PLACEHOLDER]" },
-      te: { type: String, default: "₹[PLACEHOLDER] పైబడిన ఆర్డర్లకు ఉచిత డెలివరీ" },
+      en: {
+        type: String,
+        default: "Handcrafted Podulu & Palukulu · Direct WhatsApp Ordering across KA, TN & AP",
+      },
+      te: {
+        type: String,
+        default: "సంప్రదాయ పొడులు & పలుకులు · కర్ణాటక, తమిళనాడు, ఆంధ్రప్రదేశ్ కు WhatsApp ఆర్డరింగ్",
+      },
     },
   },
   { timestamps: true, collection: "settings" }

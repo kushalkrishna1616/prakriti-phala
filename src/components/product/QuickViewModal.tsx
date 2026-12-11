@@ -11,6 +11,7 @@ import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { getDefaultVariant, getVariantById } from "@/lib/catalog/pricing";
 import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
@@ -50,13 +51,13 @@ function QuickViewBody({
   const secondaryName =
     locale === "te" && product.name.te
       ? product.name.en
-      : product.name.te ?? "[Telugu spelling to confirm]";
+      : product.name.te ?? null;
 
   const handleAdd = () => {
     if (!activeVariant) return;
     addToCartPreview(
       product,
-      `${product.name.en} (${activeVariant.label}) added to preview bag`,
+      `${product.name.en} (${activeVariant.label}) added to bag`,
       activeVariant.id,
       quantity
     );
@@ -71,10 +72,12 @@ function QuickViewBody({
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] border border-ivory-300 bg-ivory-200 flex flex-col justify-between text-center">
           {activeSlot?.url ? (
             <>
-              <img
+              <OptimizedImage
                 src={activeSlot.url}
                 alt={activeSlot.alt.en || product.name.en}
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 768px) 92vw, 380px"
+                className="object-cover"
               />
               {product.status !== "published" && (
                 <div className="absolute left-3 top-3">
@@ -154,7 +157,7 @@ function QuickViewBody({
               {primaryName}
             </DialogPrimitive.Title>
             <DialogPrimitive.Description className="mt-1 text-sm text-brown-700">
-              {secondaryName}
+              {secondaryName ?? product.categorySlug}
             </DialogPrimitive.Description>
           </div>
 

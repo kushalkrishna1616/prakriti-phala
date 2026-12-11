@@ -404,44 +404,66 @@ export async function createOrReuseWhatsAppOrder(params: {
     Date.now() + settings.orderExpiryHours * 60 * 60 * 1000
   );
 
-  const created = await OrderModel.create({
-    number: orderNumber,
-    userId: params.userId ? new mongoose.Types.ObjectId(params.userId) : null,
-    guestClientKey: params.userId ? null : params.guestClientKey ?? null,
-    orderSource: "whatsapp",
-    locale: params.locale,
-    lines: verifiedOrderLines,
-    cartFingerprint: fingerprint,
-    addressSnapshot: {
-      city: pincodeResult.district,
-      district: pincodeResult.district,
-      state: pincodeResult.state,
-      pincode: pincodeResult.pincode,
-    },
-    amounts: {
-      subtotalPaise,
-      shippingPaise: 0,
-      deliveryConfirmed: false,
-      taxPaise: 0,
-      totalPaise: subtotalPaise,
-    },
-    status: "pending_whatsapp",
-    payment: {
-      provider: "whatsapp_manual",
-      status: "pending",
-      signatureVerified: false,
-    },
-    stockDeducted: false,
-    stockRestored: false,
-    expiresAt,
-    idempotencyKey: params.idempotencyKey ?? undefined,
-  });
+  try {
+    const created = await OrderModel.create({
+      number: orderNumber,
+      userId: params.userId ? new mongoose.Types.ObjectId(params.userId) : null,
+      guestClientKey: params.userId ? null : params.guestClientKey ?? null,
+      orderSource: "whatsapp",
+      locale: params.locale,
+      lines: verifiedOrderLines,
+      cartFingerprint: fingerprint,
+      addressSnapshot: {
+        city: pincodeResult.district,
+        district: pincodeResult.district,
+        state: pincodeResult.state,
+        pincode: pincodeResult.pincode,
+      },
+      amounts: {
+        subtotalPaise,
+        shippingPaise: 0,
+        deliveryConfirmed: false,
+        taxPaise: 0,
+        totalPaise: subtotalPaise,
+      },
+      status: "pending_whatsapp",
+      payment: {
+        provider: "whatsapp_manual",
+        status: "pending",
+        signatureVerified: false,
+      },
+      stockDeducted: false,
+      stockRestored: false,
+      expiresAt,
+      idempotencyKey: params.idempotencyKey ?? undefined,
+    });
 
-  return {
-    ok: true,
-    reused: false,
-    order: formatOrderResponsePayload(created.toObject(), settings),
-  };
+    return {
+      ok: true,
+      reused: false,
+      order: formatOrderResponsePayload(created.toObject(), settings),
+    };
+  } catch (err: unknown) {
+    const isDuplicateKey =
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      (err as { code?: unknown }).code === 11000;
+
+    if (isDuplicateKey && params.idempotencyKey) {
+      const winner = await OrderModel.findOne({
+        idempotencyKey: params.idempotencyKey,
+      }).lean();
+      if (winner) {
+        return {
+          ok: true,
+          reused: true,
+          order: formatOrderResponsePayload(winner, settings),
+        };
+      }
+    }
+    throw err;
+  }
 }
 
 const STATUSES_REQUIRING_STOCK = new Set<OrderStatus>([

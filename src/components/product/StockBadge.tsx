@@ -12,12 +12,12 @@ export function StockBadge({
   lowStockThreshold = 5,
   isDraft = true,
 }: StockBadgeProps) {
-  if (isDraft || stock === null) {
-    return (
-      <Badge variant="placeholder">
-        Draft Preview — Production Stock Unconfirmed
-      </Badge>
-    );
+  if (isDraft) {
+    return <Badge variant="placeholder">Draft</Badge>;
+  }
+
+  if (stock === null) {
+    return <Badge variant="placeholder">Check availability</Badge>;
   }
 
   if (stock <= 0) {

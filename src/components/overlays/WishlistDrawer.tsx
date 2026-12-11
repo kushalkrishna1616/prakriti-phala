@@ -72,7 +72,7 @@ export function WishlistDrawer({ products }: { products: ProductRecord[] }) {
                       <p className="text-xs text-brown-700 truncate">
                         {locale === "te"
                           ? item.name.en
-                          : item.name.te ?? "[Telugu spelling to confirm]"}
+                          : item.name.te ?? ""}
                       </p>
                       <div className="mt-1.5">
                         <PriceDisplay

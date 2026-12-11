@@ -5,8 +5,10 @@ import {
   isCloudinaryConfigured,
   uploadImageBufferToCloudinary,
   validateImageUploadInput,
+  verifyImageMagicBytes,
 } from "@/lib/media/cloudinary";
 import { verifySameOrigin } from "@/lib/security/csrf";
+import { checkRateLimit, getClientIp } from "@/lib/security/ratelimit";
 import { MediaAssetModel } from "@/models/index";
 
 export async function POST(request: NextRequest) {
@@ -16,6 +18,19 @@ export async function POST(request: NextRequest) {
 
   const authResult = await requireAdmin();
   if (authResult.errorResponse) return authResult.errorResponse;
+
+  const ip = getClientIp(request);
+  const uploadLimit = await checkRateLimit(
+    `rl:admin-upload:${authResult.admin.id}:${ip}`,
+    25,
+    60
+  );
+  if (!uploadLimit.allowed) {
+    return NextResponse.json(
+      { error: "Upload rate limit reached. Please wait a minute and retry." },
+      { status: 429 }
+    );
+  }
 
   if (!isCloudinaryConfigured()) {
     return NextResponse.json(
@@ -50,6 +65,11 @@ export async function POST(request: NextRequest) {
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+
+    const magicCheck = verifyImageMagicBytes(buffer, file.type);
+    if (!magicCheck.ok) {
+      return NextResponse.json({ error: magicCheck.error }, { status: 400 });
+    }
 
     const uploaded = await uploadImageBufferToCloudinary({
       buffer,

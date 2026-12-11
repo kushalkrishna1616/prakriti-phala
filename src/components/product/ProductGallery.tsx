@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import type { ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
@@ -30,10 +31,13 @@ export function ProductGallery({ product }: { product: ProductRecord }) {
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] border border-ivory-300 bg-ivory-200 flex flex-col justify-between">
         {activeSlot?.url ? (
           <>
-            <img
+            <OptimizedImage
               src={activeSlot.url}
               alt={activeSlot.alt.en || product.name.en}
-              className="h-full w-full object-cover"
+              fill
+              priority
+              sizes="(max-width: 768px) 94vw, 48vw"
+              className="object-cover"
             />
             <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between gap-2">
               {product.status !== "published" ? (
@@ -164,17 +168,19 @@ export function ProductGallery({ product }: { product: ProductRecord }) {
             type="button"
             onClick={() => setActiveIndex(idx)}
             className={cn(
-              "flex flex-col items-center justify-center overflow-hidden rounded-[10px] border text-center transition-colors cursor-pointer min-h-[68px]",
+              "relative flex flex-col items-center justify-center overflow-hidden rounded-[10px] border text-center transition-colors cursor-pointer min-h-[68px]",
               idx === activeIndex
                 ? "border-forest-700 bg-forest-100 text-forest-800"
                 : "border-ivory-300 bg-ivory-200/70 text-brown-700 hover:border-gold-500"
             )}
           >
             {slot.url ? (
-              <img
+              <OptimizedImage
                 src={slot.url}
                 alt={slot.alt.en || product.name.en}
-                className="h-16 w-full object-cover"
+                fill
+                sizes="120px"
+                className="object-cover"
               />
             ) : (
               <div className="px-2 py-3">
@@ -208,9 +214,12 @@ export function ProductGallery({ product }: { product: ProductRecord }) {
               <X className="h-5 w-5 stroke-[1.5]" />
             </button>
             {activeSlot?.url ? (
-              <img
+              <OptimizedImage
                 src={activeSlot.url}
                 alt={activeSlot.alt.en || product.name.en}
+                width={900}
+                height={1125}
+                sizes="(max-width: 768px) 90vw, 520px"
                 className="mx-auto max-h-[65vh] w-auto rounded-[10px] object-contain"
               />
             ) : (

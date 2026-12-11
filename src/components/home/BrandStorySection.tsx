@@ -60,10 +60,6 @@ export function BrandStorySection() {
                   {t("imageHint")}
                 </p>
               </div>
-
-              <span className="text-[11px] uppercase tracking-[0.14em] text-ivory-200/70">
-                4:5 Portrait Frame
-              </span>
             </div>
           </div>
 

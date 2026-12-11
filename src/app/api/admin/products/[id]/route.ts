@@ -228,29 +228,32 @@ export async function PATCH(
     for (let idx = 0; idx < data.variants.length; idx++) {
       const v = data.variants[idx];
       const isDefaultVal = hasDefault ? v.isDefault : idx === 0;
-      if (v.id && objectIdStringSchema.safeParse(v.id).success) {
-        const updated = await VariantModel.findOneAndUpdate(
-          { _id: v.id, productId: existingProduct._id },
-          {
-            $set: {
-              label: v.label,
-              grams: v.grams,
-              sku: v.sku.toUpperCase(),
-              pricePaise: v.pricePaise,
-              comparePaise: v.comparePaise ?? null,
-              stock: v.stock,
-              lowStockAt: v.lowStockAt,
-              isDefault: isDefaultVal,
-              active: v.active,
-              isDemoVariant: v.isDemoVariant,
-            },
+      const matchFilter =
+        v.id && objectIdStringSchema.safeParse(v.id).success
+          ? { _id: v.id, productId: existingProduct._id }
+          : { sku: v.sku.toUpperCase(), productId: existingProduct._id };
+
+      const updated = await VariantModel.findOneAndUpdate(
+        matchFilter,
+        {
+          $set: {
+            label: v.label,
+            grams: v.grams,
+            sku: v.sku.toUpperCase(),
+            pricePaise: v.pricePaise,
+            comparePaise: v.comparePaise ?? null,
+            stock: v.stock,
+            lowStockAt: v.lowStockAt,
+            isDefault: isDefaultVal,
+            active: v.active,
+            isDemoVariant: v.isDemoVariant,
           },
-          { returnDocument: "after" }
-        );
-        if (updated) {
-          keepVariantIds.add(String(updated._id));
-          continue;
-        }
+        },
+        { returnDocument: "after" }
+      );
+      if (updated) {
+        keepVariantIds.add(String(updated._id));
+        continue;
       }
 
       const inserted = await VariantModel.create({

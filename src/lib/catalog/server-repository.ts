@@ -11,6 +11,10 @@ const mongoCatalogRepository = new MongoCatalogRepository();
  * has not been configured yet.
  */
 export function getServerCatalogRepository(): CatalogRepository {
+  if (process.env.NODE_ENV === "production") {
+    return mongoCatalogRepository;
+  }
+
   const uri = process.env.MONGODB_URI?.trim();
   if (
     uri &&

@@ -110,14 +110,12 @@ export function MegaMenu({
                   <span
                     className={cn(
                       "text-xs",
-                      item.name.te === null
-                        ? "text-gold-ink italic"
-                        : "text-brown-700 te-run"
+                      "text-brown-700 te-run"
                     )}
                   >
                     {locale === "te" && item.name.te
                       ? item.name.en
-                      : item.name.te ?? "[Telugu spelling to confirm]"}
+                      : item.name.te ?? ""}
                   </span>
                 </Link>
               </li>
@@ -125,10 +123,10 @@ export function MegaMenu({
           </ul>
         </div>
 
-        {/* Column 3: Editorial Preview Card */}
+        {/* Column 3: Featured Selection Card */}
         <div className="col-span-3 flex flex-col justify-between rounded-[14px] border border-dashed border-gold-500/70 bg-ivory-200/75 p-5">
           <div>
-            <Badge variant="placeholder">{t("featuredInMenu")}</Badge>
+            <Badge variant="forest">{t("featuredInMenu")}</Badge>
             <Link
               href="/product/munaga-podi"
               onClick={onClose}

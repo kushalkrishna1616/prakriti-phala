@@ -11,6 +11,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 
 export interface EditableMediaItem {
   id: string;
@@ -206,11 +207,13 @@ export function CloudinaryUploader({
               key={img.id}
               className="group relative overflow-hidden rounded-[10px] border border-ivory-300 bg-ivory-100"
             >
-              <div className="aspect-[4/5] w-full bg-ivory-200">
-                <img
+              <div className="relative aspect-[4/5] w-full bg-ivory-200">
+                <OptimizedImage
                   src={img.url!}
                   alt={img.altEn || `Photo ${idx + 1}`}
-                  className="h-full w-full object-cover"
+                  fill
+                  sizes="180px"
+                  className="object-cover"
                 />
               </div>
 

@@ -45,9 +45,9 @@
     "shopPowders": "Shop Powders",
     "shopFlakes": "Shop Flakes",
     "scrollHint": "Scroll",
-    "stillLifeBadge": "Scenography Placeholder",
-    "stillLifeTitle": "Editorial Still-Life Composition",
-    "stillLifeNote": "Reserved for real stoneware bowl, frosted glass jar, and fresh leaf photography."
+    "stillLifeBadge": "Heritage Craft",
+    "stillLifeTitle": "From the Traditional Kitchen",
+    "stillLifeNote": "Small-batch Indian powders and dried flakes crafted for the modern home."
   },
   "pour": {
     "eyebrow": "From the Atelier",
@@ -67,8 +67,8 @@
     "subtitle": "Browse our foundational collections of finely ground powders and sun-dried flakes.",
     "productCount": "{count} products",
     "explore": "Explore",
-    "allChipsLabel": "Quick jump to any product in the preview catalogue",
-    "imagePlaceholder": "4:5 Editorial Scenography Placeholder"
+    "allChipsLabel": "Quick jump to any product in the catalogue",
+    "imagePlaceholder": "Collection"
   },
   "catalogue": {
     "featuredEyebrow": "Curated Selection",

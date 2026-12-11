@@ -11,6 +11,7 @@ import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { Link } from "@/lib/i18n/navigation";
 
 export default function CartPage() {
@@ -85,13 +86,15 @@ export default function CartPage() {
                   >
                     <Link
                       href={`/product/${product.slug}`}
-                      className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-gold-500/70 bg-ivory-200 text-[11px] font-semibold uppercase tracking-wider text-gold-ink"
+                      className="relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-gold-500/70 bg-ivory-200 text-[11px] font-semibold uppercase tracking-wider text-gold-ink"
                     >
                       {product.media.find((m) => m.url)?.url ? (
-                        <img
+                        <OptimizedImage
                           src={product.media.find((m) => m.url)!.url!}
                           alt={product.name.en}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="96px"
+                          className="object-cover"
                         />
                       ) : product.status === "published" ? (
                         "Photo"
@@ -114,8 +117,7 @@ export default function CartPage() {
                           <p className="text-xs text-brown-700">
                             {locale === "te"
                               ? product.name.en
-                              : product.name.te ??
-                                "[Telugu spelling to confirm]"}
+                              : product.name.te ?? ""}
                           </p>
                           <div className="mt-1 flex items-center gap-1.5 text-xs text-brown-700">
                             <span>{t("unitPrice")}</span>

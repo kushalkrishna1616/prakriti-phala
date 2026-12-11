@@ -8,6 +8,7 @@ import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { getDefaultVariant, getVariantById } from "@/lib/catalog/pricing";
 import { Link } from "@/lib/i18n/navigation";
 import type { ProductRecord } from "@/lib/catalog/types";
@@ -54,7 +55,7 @@ export function ProductCard({
   const secondaryName =
     locale === "te" && product.name.te
       ? product.name.en
-      : product.name.te ?? "[Telugu spelling to confirm]";
+      : product.name.te ?? null;
 
   const matchedCat = catalogCategories.find(
     (c) => c.slug === product.categorySlug
@@ -116,13 +117,15 @@ export function ProductCard({
         <Link
           href={`/product/${product.slug}`}
           aria-label={product.name.en}
-          className="flex h-full w-full flex-col items-center justify-center text-center transition-transform duration-300 group-hover:scale-[1.03]"
+          className="relative flex h-full w-full flex-col items-center justify-center text-center transition-transform duration-300 group-hover:scale-[1.03]"
         >
           {primaryImageUrl ? (
-            <img
+            <OptimizedImage
               src={primaryImageUrl}
-              alt={product.name.en}
-              className="h-full w-full object-cover"
+              alt={`${product.name.en} (${categoryLabel}) — Prakriti Phala`}
+              fill
+              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 24vw"
+              className="object-cover"
             />
           ) : (
             <div className="flex flex-col items-center gap-2 p-3 px-1">
@@ -235,19 +238,19 @@ export function ProductCard({
               {primaryName}
             </h3>
           </Link>
-          <p
-            lang={locale === "te" ? "en" : "te"}
-            className={cn(
-              "mt-0.5 text-xs sm:text-sm leading-snug",
-              product.name.te === null
-                ? "text-gold-ink text-[11px] italic"
-                : locale === "te"
+          {secondaryName && (
+            <p
+              lang={locale === "te" ? "en" : "te"}
+              className={cn(
+                "mt-0.5 text-xs sm:text-sm leading-snug",
+                locale === "te"
                   ? "text-brown-700 font-sans"
                   : "te-run text-brown-700"
-            )}
-          >
-            {secondaryName}
-          </p>
+              )}
+            >
+              {secondaryName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2.5 pt-2 border-t border-ivory-300/80">

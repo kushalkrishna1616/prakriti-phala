@@ -85,6 +85,10 @@ export interface ProductRecord {
   featured: boolean;
   featuredPour: boolean;
   sortOrder: number;
+  seo?: {
+    title: string | null;
+    description: string | null;
+  } | null;
 }
 
 export interface CatalogFilterOptions {

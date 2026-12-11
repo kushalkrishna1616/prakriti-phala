@@ -121,9 +121,9 @@ export function SiteHeader({ products, categories = [] }: SiteHeaderProps) {
           <Link
             href="/"
             className="hidden md:inline-flex items-center rounded-md py-1"
-            aria-label="Prakriti Phala Home"
           >
             <PrakritiLogo tone="forestOnIvory" />
+            <span className="sr-only">Home</span>
           </Link>
         </div>
 
@@ -131,9 +131,9 @@ export function SiteHeader({ products, categories = [] }: SiteHeaderProps) {
         <Link
           href="/"
           className="md:hidden inline-flex items-center"
-          aria-label="Prakriti Phala Home"
         >
           <PrakritiLogo tone="forestOnIvory" compact showSeal={false} />
+          <span className="sr-only">Home</span>
         </Link>
 
         {/* Desktop Centre Nav (>=1024px) */}

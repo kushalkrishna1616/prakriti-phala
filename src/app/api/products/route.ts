@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
+import { checkRateLimit, getClientIp } from "@/lib/security/ratelimit";
 import { catalogFilterQuerySchema } from "@/lib/validation/catalog";
+
+export const dynamic = "force-dynamic";
 
 /**
  * Read-only, Zod-validated product listing endpoint backed by MongoDB Atlas.
  * No unauthenticated mutations are exposed.
  */
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request);
+  const limit = await checkRateLimit(`rl:products:${ip}`, 120, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+  }
+
   try {
     const params = request.nextUrl.searchParams;
     const rawFilter = {

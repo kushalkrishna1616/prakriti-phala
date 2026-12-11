@@ -59,7 +59,7 @@ export function ProductDetailView({
   const secondaryName =
     locale === "te" && product.name.te
       ? product.name.en
-      : product.name.te ?? "[Telugu spelling to confirm]";
+      : product.name.te ?? null;
 
   const matchedCat = catalogCategories.find(
     (c) => c.slug === product.categorySlug
@@ -74,7 +74,7 @@ export function ProductDetailView({
     if (!activeVariant) return;
     addToCartPreview(
       product,
-      `${product.name.en} (${activeVariant.label}) added to preview bag`,
+      `${product.name.en} (${activeVariant.label}) added to bag`,
       activeVariant.id,
       quantity
     );
@@ -143,19 +143,19 @@ export function ProductDetailView({
                 >
                   {primaryName}
                 </h1>
-                <p
-                  lang={locale === "te" ? "en" : "te"}
-                  className={cn(
-                    "mt-1 text-lg",
-                    product.name.te === null
-                      ? "text-gold-ink text-sm italic"
-                      : locale === "te"
+                {secondaryName && (
+                  <p
+                    lang={locale === "te" ? "en" : "te"}
+                    className={cn(
+                      "mt-1 text-lg",
+                      locale === "te"
                         ? "text-brown-700"
                         : "te-display text-forest-700"
-                  )}
-                >
-                  {secondaryName}
-                </p>
+                    )}
+                  >
+                    {secondaryName}
+                  </p>
+                )}
               </div>
 
               <div className="pt-1 space-y-1">
@@ -263,13 +263,15 @@ export function ProductDetailView({
               <PincodeChecker />
             </div>
 
-            {/* Honest Compliance Notice */}
-            <div className="rounded-[14px] border border-dashed border-gold-500 bg-ivory-200/80 p-4 text-xs text-brown-700 flex items-start gap-3 leading-relaxed">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-gold-ink mt-0.5 stroke-[1.5]" />
-              <p>{t("complianceBanner")}</p>
-            </div>
+            {/* Compliance Notice (shown only when compliance review is pending) */}
+            {!product.compliance.reviewed && (
+              <div className="rounded-[14px] border border-dashed border-gold-500 bg-ivory-200/80 p-4 text-xs text-brown-700 flex items-start gap-3 leading-relaxed">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-gold-ink mt-0.5 stroke-[1.5]" />
+                <p>{t("complianceBanner")}</p>
+              </div>
+            )}
 
-            {/* Product Details Accordion */}
+            {/* Product Details Accordion (displays real verified MongoDB content or honest fallback) */}
             <Accordion
               type="multiple"
               defaultValue={["description", "ingredients"]}
@@ -278,52 +280,117 @@ export function ProductDetailView({
               <AccordionItem value="description">
                 <AccordionTrigger>{t("accDescription")}</AccordionTrigger>
                 <AccordionContent>
-                  <PlaceholderCard
-                    label={t("accDescription")}
-                    hint={t("placeholderDescription")}
-                  />
+                  {product.content.description?.en ? (
+                    <p className="text-sm leading-relaxed text-brown-800 whitespace-pre-line">
+                      {locale === "te" && product.content.description.te
+                        ? product.content.description.te
+                        : product.content.description.en}
+                    </p>
+                  ) : (
+                    <PlaceholderCard
+                      label={t("accDescription")}
+                      hint={t("placeholderDescription")}
+                    />
+                  )}
                 </AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="ingredients">
                 <AccordionTrigger>{t("accIngredients")}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
-                  <PlaceholderCard
-                    label={t("accIngredients")}
-                    hint={t("placeholderIngredients")}
-                  />
-                  <PlaceholderCard
-                    label="Allergen Notice"
-                    hint={t("placeholderAllergens")}
-                  />
+                  {product.content.ingredients?.en ? (
+                    <p className="text-sm leading-relaxed text-brown-800 whitespace-pre-line">
+                      {locale === "te" && product.content.ingredients.te
+                        ? product.content.ingredients.te
+                        : product.content.ingredients.en}
+                    </p>
+                  ) : (
+                    <PlaceholderCard
+                      label={t("accIngredients")}
+                      hint={t("placeholderIngredients")}
+                    />
+                  )}
+                  {product.content.allergens?.en ? (
+                    <p className="text-xs leading-relaxed text-brown-700">
+                      <strong>{locale === "te" ? "అలెర్జీ సమాచారం:" : "Allergens:"}</strong>{" "}
+                      {locale === "te" && product.content.allergens.te
+                        ? product.content.allergens.te
+                        : product.content.allergens.en}
+                    </p>
+                  ) : (
+                    <PlaceholderCard
+                      label="Allergen Notice"
+                      hint={t("placeholderAllergens")}
+                    />
+                  )}
                 </AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="storage">
                 <AccordionTrigger>{t("accStorage")}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
-                  <PlaceholderCard
-                    label="Storage Guidance"
-                    hint={t("placeholderStorage")}
-                  />
-                  <PlaceholderCard
-                    label="Shelf Life"
-                    hint={t("placeholderShelfLife")}
-                  />
+                  {product.content.storage?.en ? (
+                    <p className="text-sm leading-relaxed text-brown-800">
+                      {locale === "te" && product.content.storage.te
+                        ? product.content.storage.te
+                        : product.content.storage.en}
+                    </p>
+                  ) : (
+                    <PlaceholderCard
+                      label="Storage Guidance"
+                      hint={t("placeholderStorage")}
+                    />
+                  )}
+                  {product.content.shelfLife?.en ? (
+                    <p className="text-xs leading-relaxed text-brown-700">
+                      <strong>{locale === "te" ? "నిల్వ కాలం:" : "Shelf Life:"}</strong>{" "}
+                      {locale === "te" && product.content.shelfLife.te
+                        ? product.content.shelfLife.te
+                        : product.content.shelfLife.en}
+                    </p>
+                  ) : (
+                    <PlaceholderCard
+                      label="Shelf Life"
+                      hint={t("placeholderShelfLife")}
+                    />
+                  )}
                 </AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="nutrition">
                 <AccordionTrigger>{t("accNutritionFssai")}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
-                  <PlaceholderCard
-                    label="Nutrition Information"
-                    hint={t("placeholderNutrition")}
-                  />
-                  <PlaceholderCard
-                    label="Packaging & Licence Details"
-                    hint={t("placeholderFssai")}
-                  />
+                  {product.content.nutrition?.en ? (
+                    <p className="text-sm leading-relaxed text-brown-800 whitespace-pre-line">
+                      {locale === "te" && product.content.nutrition.te
+                        ? product.content.nutrition.te
+                        : product.content.nutrition.en}
+                    </p>
+                  ) : (
+                    <PlaceholderCard
+                      label="Nutrition Information"
+                      hint={t("placeholderNutrition")}
+                    />
+                  )}
+                  {product.content.packagingNotes?.en || product.compliance.licenceRef ? (
+                    <div className="space-y-1 text-xs leading-relaxed text-brown-700">
+                      {product.content.packagingNotes?.en && (
+                        <p>
+                          {locale === "te" && product.content.packagingNotes.te
+                            ? product.content.packagingNotes.te
+                            : product.content.packagingNotes.en}
+                        </p>
+                      )}
+                      {product.compliance.licenceRef && (
+                        <p>Licence Ref: {product.compliance.licenceRef}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <PlaceholderCard
+                      label="Packaging & Licence Details"
+                      hint={t("placeholderFssai")}
+                    />
+                  )}
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

@@ -10,6 +10,7 @@ import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { WeightSelector } from "@/components/product/WeightSelector";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Button } from "@/components/ui/button";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import {
   Sheet,
   SheetContent,
@@ -78,13 +79,15 @@ export function CartDrawer() {
                     <Link
                       href={`/product/${product.slug}`}
                       onClick={() => setCartOpen(false)}
-                      className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-gold-500/70 bg-ivory-200 text-center text-[10px] font-semibold uppercase tracking-wider text-gold-ink"
+                      className="relative flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-gold-500/70 bg-ivory-200 text-center text-[10px] font-semibold uppercase tracking-wider text-gold-ink"
                     >
                       {product.media.find((m) => m.url)?.url ? (
-                        <img
+                        <OptimizedImage
                           src={product.media.find((m) => m.url)!.url!}
                           alt={product.name.en}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="80px"
+                          className="object-cover"
                         />
                       ) : product.status === "published" ? (
                         "Photo"
@@ -108,8 +111,7 @@ export function CartDrawer() {
                           <p className="text-xs text-brown-700 truncate">
                             {locale === "te"
                               ? product.name.en
-                              : product.name.te ??
-                                "[Telugu spelling to confirm]"}
+                              : product.name.te ?? ""}
                           </p>
                         </Link>
                         <button

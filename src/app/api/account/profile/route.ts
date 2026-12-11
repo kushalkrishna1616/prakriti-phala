@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/rbac";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { verifySameOrigin } from "@/lib/security/csrf";
+import { checkRateLimit } from "@/lib/security/ratelimit";
 import { updateProfileSchema } from "@/lib/validation/auth";
 import { UserModel } from "@/models/index";
 
@@ -18,6 +19,11 @@ export async function PATCH(request: NextRequest) {
 
   const authResult = await requireAuth();
   if (authResult.errorResponse) return authResult.errorResponse;
+
+  const limit = await checkRateLimit(`rl:account:${authResult.user.id}`, 30, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
+  }
 
   try {
     const body: unknown = await request.json();

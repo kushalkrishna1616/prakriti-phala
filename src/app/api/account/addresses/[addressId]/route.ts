@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/rbac";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { verifySameOrigin } from "@/lib/security/csrf";
+import { checkRateLimit } from "@/lib/security/ratelimit";
 import { addressSchema, objectIdStringSchema } from "@/lib/validation/auth";
 import { UserModel } from "@/models/index";
 
@@ -15,6 +16,11 @@ export async function PATCH(
 
   const authResult = await requireAuth();
   if (authResult.errorResponse) return authResult.errorResponse;
+
+  const limit = await checkRateLimit(`rl:account:${authResult.user.id}`, 30, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
+  }
 
   const { addressId } = await context.params;
   if (!objectIdStringSchema.safeParse(addressId).success) {
@@ -83,6 +89,11 @@ export async function DELETE(
 
   const authResult = await requireAuth();
   if (authResult.errorResponse) return authResult.errorResponse;
+
+  const limit = await checkRateLimit(`rl:account:${authResult.user.id}`, 30, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
+  }
 
   const { addressId } = await context.params;
   if (!objectIdStringSchema.safeParse(addressId).success) {

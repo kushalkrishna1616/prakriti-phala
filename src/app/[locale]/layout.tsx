@@ -14,7 +14,6 @@ import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CartDrawer } from "@/components/overlays/CartDrawer";
-import { ChatWidget } from "@/components/overlays/ChatWidget";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { WhatsAppContactButton } from "@/components/overlays/WhatsAppContactButton";
 import { WishlistDrawer } from "@/components/overlays/WishlistDrawer";
@@ -24,10 +23,8 @@ import { getCurrentUser } from "@/lib/auth/rbac";
 import { getUserValidatedCart } from "@/lib/catalog/cart-service";
 import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
 import { getValidatedUserWishlist } from "@/lib/catalog/wishlist-service";
-import { connectToDatabase } from "@/lib/db/mongoose";
 import { routing } from "@/lib/i18n/routing";
-import { getWhatsAppPublicSettings } from "@/lib/orders/whatsapp-order-service";
-import { SettingModel } from "@/models/index";
+import { getPublicStorefrontSettings } from "@/lib/settings/storefront-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +82,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const repo = getServerCatalogRepository();
-  const [messages, products, categories, initialUser, settingsDoc, whatsappSettings] = await Promise.all([
+  const [messages, products, categories, initialUser, storefrontSettings] = await Promise.all([
     getMessages(),
     repo.getProducts().catch((err: unknown) => {
       console.error(
@@ -102,19 +99,11 @@ export default async function LocaleLayout({
       );
       return null;
     }),
-    connectToDatabase()
-      .then(() => SettingModel.findOne({ key: "global" }).select("announcementBar").lean())
-      .catch(() => null),
-    getWhatsAppPublicSettings().catch(() => null),
+    getPublicStorefrontSettings().catch(() => null),
   ]);
 
-  const announcement = settingsDoc?.announcementBar
-    ? {
-        enabled: Boolean(settingsDoc.announcementBar.enabled),
-        en: settingsDoc.announcementBar.en ?? "",
-        te: settingsDoc.announcementBar.te ?? "",
-      }
-    : null;
+  const announcement = storefrontSettings?.announcementBar ?? null;
+  const whatsappSettings = storefrontSettings?.whatsappOrdering ?? null;
 
   const [initialServerCart, initialServerWishlist] = initialUser
     ? await Promise.all([
@@ -156,10 +145,10 @@ export default async function LocaleLayout({
               {children}
             </main>
 
-            <SiteFooter />
+            <SiteFooter storeDetails={storefrontSettings?.storeDetails ?? null} />
             <MobileTabBar />
             <WhatsAppContactButton />
-            <ChatWidget />
+            {/* ChatWidget postponed until Gemini AI grounding is enabled */}
             <CartDrawer />
             <WishlistDrawer products={products} />
             <SearchOverlay products={products} />

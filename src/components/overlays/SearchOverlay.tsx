@@ -79,7 +79,7 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
         <div className="flex-1 overflow-y-auto px-6 pb-6">
           {results.length === 0 ? (
             <p className="py-8 text-center text-sm text-brown-700">
-              No matching varieties found in the 17 preview products.
+              No matching varieties found.
             </p>
           ) : (
             <ul className="divide-y divide-ivory-300">
@@ -99,12 +99,16 @@ export function SearchOverlay({ products }: { products: ProductRecord[] }) {
                       <p className="text-xs text-brown-700 truncate">
                         {locale === "te"
                           ? item.name.en
-                          : item.name.te ?? "[Telugu spelling to confirm]"}{" "}
-                        · {item.categorySlug}
+                          : item.name.te
+                            ? `${item.name.te} · `
+                            : ""}
+                        {item.categorySlug}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Badge variant="placeholder">Draft</Badge>
+                      {item.status !== "published" && (
+                        <Badge variant="placeholder">Draft</Badge>
+                      )}
                       <ArrowRight className="h-4 w-4 text-gold-ink stroke-[1.5]" />
                     </div>
                   </Link>

@@ -12,6 +12,11 @@ export async function GET() {
   const authResult = await requireAuth();
   if (authResult.errorResponse) return authResult.errorResponse;
 
+  const limit = await checkRateLimit(`rl:cart:${authResult.user.id}`, 60, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
+  }
+
   try {
     const state = await getUserValidatedCart(authResult.user.id);
     return NextResponse.json(state);
@@ -131,6 +136,11 @@ export async function DELETE(request: NextRequest) {
 
   const authResult = await requireAuth();
   if (authResult.errorResponse) return authResult.errorResponse;
+
+  const limit = await checkRateLimit(`rl:cart:${authResult.user.id}`, 60, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
+  }
 
   try {
     const productId = request.nextUrl.searchParams.get("productId");

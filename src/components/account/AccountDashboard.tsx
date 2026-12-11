@@ -25,6 +25,7 @@ import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import type { AuthenticatedAccount } from "@/lib/auth/rbac";
 import { Link } from "@/lib/i18n/navigation";
 import { formatRupeesFromPaise } from "@/lib/whatsapp/order-message";
@@ -1118,12 +1119,14 @@ export function AccountDashboard({
                           className="flex items-center justify-between gap-3 py-2.5 text-sm"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-12 w-10 shrink-0 overflow-hidden rounded-[6px] border border-ivory-300 bg-ivory-200 flex items-center justify-center text-[10px] text-brown-700">
+                            <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-[6px] border border-ivory-300 bg-ivory-200 flex items-center justify-center text-[10px] text-brown-700">
                               {line.imageUrl ? (
-                                <img
+                                <OptimizedImage
                                   src={line.imageUrl}
                                   alt={line.nameSnapshot.en}
-                                  className="h-full w-full object-cover"
+                                  fill
+                                  sizes="48px"
+                                  className="object-cover"
                                 />
                               ) : (
                                 "Photo"

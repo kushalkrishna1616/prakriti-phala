@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { formatRupeesFromPaise } from "@/lib/whatsapp/order-message";
 
 export interface AdminOrderDetail {
@@ -458,12 +459,14 @@ export function AdminOrdersSection({
                     key={`${line.variantId}-${line.sku}`}
                     className="flex items-center gap-3 p-3"
                   >
-                    <div className="h-14 w-12 shrink-0 overflow-hidden rounded-[8px] border border-ivory-300 bg-ivory-100 flex items-center justify-center text-[10px] text-brown-700">
+                    <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-[8px] border border-ivory-300 bg-ivory-100 flex items-center justify-center text-[10px] text-brown-700">
                       {line.imageUrl ? (
-                        <img
+                        <OptimizedImage
                           src={line.imageUrl}
                           alt={line.nameSnapshot.en}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="56px"
+                          className="object-cover"
                         />
                       ) : (
                         "Photo"

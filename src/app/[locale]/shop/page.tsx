@@ -1,8 +1,32 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { CatalogBrowser } from "@/components/catalogue/CatalogBrowser";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getServerCatalogRepository } from "@/lib/catalog/server-repository";
+import { buildLocalizedMetadata, getSiteBaseUrl } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const lang = locale === "te" ? "te" : "en";
+  return buildLocalizedMetadata({
+    locale: lang,
+    pathname: "/shop",
+    title:
+      lang === "te"
+        ? "అన్ని ఉత్పత్తులు | ప్రకృతి ఫల"
+        : "Shop All Podulu & Palukulu | Prakriti Phala",
+    description:
+      lang === "te"
+        ? "ప్రకృతి ఫల సంప్రదాయ పొడులు మరియు పలుకుల పూర్తి కేటలాగ్."
+        : "Browse our full collection of traditional Indian Podulu and Palukulu packs.",
+  });
+}
 
 export default async function ShopAllPage({
   params,
@@ -10,6 +34,7 @@ export default async function ShopAllPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const lang = locale === "te" ? "te" : "en";
   setRequestLocale(locale);
 
   const repo = getServerCatalogRepository();
@@ -27,16 +52,40 @@ export default async function ShopAllPage({
 
   const introText =
     locale === "te"
-      ? "అన్ని 17 సంప్రదాయ పొడులు మరియు పలుకులు. బరువులు మరియు ధరలు అభివృద్ధి ప్రివ్యూ కోసం డెమో విలువలతో చూపబడుతున్నాయి."
-      : "Browse all traditional Podulu and Palukulu varieties backed by MongoDB Atlas. Unverified products remain hidden in production until brand review.";
+      ? "సంప్రదాయ పద్ధతిలో తయారుచేసిన భారతీయ పొడులు మరియు పలుకుల పూర్తి సేకరణను చూడండి."
+      : "Browse our handcrafted traditional Indian Podulu and Palukulu, verified and updated live.";
+
+  const baseUrl = getSiteBaseUrl();
 
   return (
-    <CatalogBrowser
-      products={products}
-      facets={facets}
-      headingEn="All Traditional Varieties"
-      headingTe="అన్ని 17 రకాలు"
-      introText={introText}
-    />
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: lang === "te" ? "హోమ్" : "Home",
+              item: `${baseUrl}/${lang}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: lang === "te" ? "కొనుగోలు" : "Shop",
+              item: `${baseUrl}/${lang}/shop`,
+            },
+          ],
+        }}
+      />
+      <CatalogBrowser
+        products={products}
+        facets={facets}
+        headingEn="All Traditional Varieties"
+        headingTe="సంప్రదాయ రకాలు"
+        introText={introText}
+      />
+    </>
   );
 }

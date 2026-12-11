@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
-  const limit = await checkRateLimit(`pincode-lookup:${ip}`, 60, 60_000);
+  const limit = await checkRateLimit(`pincode-lookup:${ip}`, 60, 60);
   if (!limit.allowed) {
     return NextResponse.json(
       {

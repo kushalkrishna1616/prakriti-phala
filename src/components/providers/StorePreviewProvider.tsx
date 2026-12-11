@@ -361,13 +361,15 @@ export function StorePreviewProvider({
         // Ignore silent background settings refresh failures
       }
     }
-    void refreshWhatsAppSettings();
+    if (!whatsappSettings) {
+      void refreshWhatsAppSettings();
+    }
     window.addEventListener("focus", refreshWhatsAppSettings);
     return () => {
       active = false;
       window.removeEventListener("focus", refreshWhatsAppSettings);
     };
-  }, []);
+  }, [whatsappSettings]);
 
   const [serverCartLines, setServerCartLines] = React.useState<CartLineInput[]>(
     initialServerCart?.lines ?? EMPTY_CART

@@ -43,6 +43,7 @@ import {
   ProductEditorPanel,
 } from "@/components/admin/ProductEditorPanel";
 import { PrakritiLogo } from "@/components/brand/PrakritiLogo";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -166,6 +167,19 @@ interface AuditLogRow {
   at: string;
 }
 
+interface AdminPoliciesConfig {
+  aboutEn: string | null;
+  aboutTe: string | null;
+  shippingEn: string | null;
+  shippingTe: string | null;
+  returnsEn: string | null;
+  returnsTe: string | null;
+  privacyEn: string | null;
+  privacyTe: string | null;
+  termsEn: string | null;
+  termsTe: string | null;
+}
+
 interface SettingsPayload {
   announcementEnabled: boolean;
   announcementEn: string;
@@ -179,6 +193,7 @@ interface SettingsPayload {
   registeredAddress: string | null;
   supportEmail: string | null;
   whatsappUrl: string | null;
+  policies?: AdminPoliciesConfig;
   whatsappOrdering?: AdminWhatsAppConfig;
 }
 
@@ -867,12 +882,14 @@ export function AdminDashboardShell({
                       <tr key={prod.id} className="hover:bg-ivory-200/40">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-ivory-300 bg-ivory-200 text-[10px] text-gold-ink">
+                            <div className="relative flex h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-ivory-300 bg-ivory-200 text-[10px] text-gold-ink">
                               {thumb ? (
-                                <img
+                                <OptimizedImage
                                   src={thumb}
                                   alt={prod.name.en}
-                                  className="h-full w-full object-cover"
+                                  fill
+                                  sizes="48px"
+                                  className="object-cover"
                                 />
                               ) : (
                                 "None"
@@ -1140,12 +1157,14 @@ export function AdminDashboardShell({
                     className="rounded-[14px] border border-ivory-300 bg-ivory-100 p-4 flex flex-wrap items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[8px] border border-ivory-300 bg-ivory-200 flex items-center justify-center text-[10px] text-brown-700">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[8px] border border-ivory-300 bg-ivory-200 flex items-center justify-center text-[10px] text-brown-700">
                         {cat.image ? (
-                          <img
+                          <OptimizedImage
                             src={cat.image}
                             alt={cat.name.en}
-                            className="h-full w-full object-cover"
+                            fill
+                            sizes="64px"
+                            className="object-cover"
                           />
                         ) : (
                           `#${cat.sortOrder}`
@@ -1483,11 +1502,13 @@ export function AdminDashboardShell({
                     key={asset.id}
                     className="overflow-hidden rounded-[12px] border border-ivory-300 bg-ivory-100"
                   >
-                    <div className="aspect-[4/5] bg-ivory-200">
-                      <img
+                    <div className="relative aspect-[4/5] bg-ivory-200">
+                      <OptimizedImage
                         src={asset.url}
                         alt={asset.originalFilename || asset.publicId}
-                        className="h-full w-full object-cover"
+                        fill
+                        sizes="(max-width: 640px) 48vw, 24vw"
+                        className="object-cover"
                       />
                     </div>
                     <div className="p-3 space-y-2 text-xs">
@@ -1624,7 +1645,117 @@ export function AdminDashboardShell({
                     }
                   />
                 </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-forest-700">
+                    GSTIN (Only if registered)
+                  </label>
+                  <Input
+                    value={settings.gstin ?? ""}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        gstin: e.target.value || null,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-forest-700">
+                    Public WhatsApp / Contact URL (Optional)
+                  </label>
+                  <Input
+                    value={settings.whatsappUrl ?? ""}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        whatsappUrl: e.target.value || null,
+                      })
+                    }
+                    placeholder="https://wa.me/..."
+                  />
+                </div>
               </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-forest-700">
+                  Registered Business Address (Leave blank if pending launch)
+                </label>
+                <textarea
+                  rows={2}
+                  value={settings.registeredAddress ?? ""}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      registeredAddress: e.target.value || null,
+                    })
+                  }
+                  className="w-full rounded-[8px] border border-ivory-300 bg-ivory-200 p-2.5 text-sm"
+                />
+              </div>
+
+              {settings.policies && (
+                <div className="border-t border-ivory-300 pt-5 space-y-4">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-brown-900">
+                      Editable Store Pages & Policies
+                    </h2>
+                    <p className="text-xs text-brown-700">
+                      Optional custom policy text shown on About Us, Shipping, Returns & Refunds, Privacy, and Terms pages. Leave blank until finalized and approved.
+                    </p>
+                  </div>
+
+                  {(
+                    [
+                      ["About Us", "aboutEn", "aboutTe"],
+                      ["Shipping Policy", "shippingEn", "shippingTe"],
+                      ["Return & Refund Policy", "returnsEn", "returnsTe"],
+                      ["Privacy Policy", "privacyEn", "privacyTe"],
+                      ["Terms & Conditions", "termsEn", "termsTe"],
+                    ] as const
+                  ).map(([label, enKey, teKey]) => (
+                    <div key={enKey} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-forest-700">
+                          {label} (English)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={settings.policies?.[enKey] ?? ""}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              policies: {
+                                ...settings.policies!,
+                                [enKey]: e.target.value || null,
+                              },
+                            })
+                          }
+                          className="w-full rounded-[8px] border border-ivory-300 bg-ivory-200 p-2.5 text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-forest-700">
+                          {label} (Telugu)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={settings.policies?.[teKey] ?? ""}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              policies: {
+                                ...settings.policies!,
+                                [teKey]: e.target.value || null,
+                              },
+                            })
+                          }
+                          className="w-full rounded-[8px] border border-ivory-300 bg-ivory-200 p-2.5 text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <Button type="submit" variant="forest" disabled={settingsSaving}>
                 {settingsSaving ? "Saving..." : "Save Store Settings"}

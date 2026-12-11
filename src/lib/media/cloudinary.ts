@@ -1,14 +1,10 @@
 import "server-only";
 import { v2 as cloudinary } from "cloudinary";
-
-const ALLOWED_IMAGE_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
-
-export const MAX_IMAGE_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
+export {
+  MAX_IMAGE_UPLOAD_BYTES,
+  validateImageUploadInput,
+  verifyImageMagicBytes,
+} from "./image-validation";
 
 export function isCloudinaryConfigured(): boolean {
   return Boolean(
@@ -31,25 +27,6 @@ function getConfiguredCloudinary() {
     secure: true,
   });
   return cloudinary;
-}
-
-export function validateImageUploadInput(file: {
-  type: string;
-  size: number;
-}): { ok: true } | { ok: false; error: string } {
-  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
-    return {
-      ok: false,
-      error: "Only JPEG, PNG, WebP, and AVIF images are permitted.",
-    };
-  }
-  if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    return {
-      ok: false,
-      error: "Image file size must be between 1 byte and 8 MB.",
-    };
-  }
-  return { ok: true };
 }
 
 export interface UploadedCloudinaryImage {

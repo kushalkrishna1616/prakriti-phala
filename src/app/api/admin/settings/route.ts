@@ -32,6 +32,18 @@ export async function GET() {
         registeredAddress: doc?.storeDetails?.registeredAddress ?? null,
         supportEmail: doc?.storeDetails?.supportEmail ?? null,
         whatsappUrl: doc?.storeDetails?.whatsappUrl ?? null,
+        policies: {
+          aboutEn: doc?.policies?.aboutEn ?? null,
+          aboutTe: doc?.policies?.aboutTe ?? null,
+          shippingEn: doc?.policies?.shippingEn ?? null,
+          shippingTe: doc?.policies?.shippingTe ?? null,
+          returnsEn: doc?.policies?.returnsEn ?? null,
+          returnsTe: doc?.policies?.returnsTe ?? null,
+          privacyEn: doc?.policies?.privacyEn ?? null,
+          privacyTe: doc?.policies?.privacyTe ?? null,
+          termsEn: doc?.policies?.termsEn ?? null,
+          termsTe: doc?.policies?.termsTe ?? null,
+        },
         whatsappOrdering: {
           enabled: Boolean(doc?.whatsappOrdering?.enabled),
           businessNumber: doc?.whatsappOrdering?.businessNumber ?? null,
@@ -107,6 +119,21 @@ export async function PATCH(request: NextRequest) {
         whatsappUrl: d.whatsappUrl,
       },
     };
+
+    if (d.policies) {
+      updateSet.policies = {
+        aboutEn: d.policies.aboutEn ?? null,
+        aboutTe: d.policies.aboutTe ?? null,
+        shippingEn: d.policies.shippingEn ?? null,
+        shippingTe: d.policies.shippingTe ?? null,
+        returnsEn: d.policies.returnsEn ?? null,
+        returnsTe: d.policies.returnsTe ?? null,
+        privacyEn: d.policies.privacyEn ?? null,
+        privacyTe: d.policies.privacyTe ?? null,
+        termsEn: d.policies.termsEn ?? null,
+        termsTe: d.policies.termsTe ?? null,
+      };
+    }
 
     if (d.whatsappOrdering) {
       updateSet.whatsappOrdering = {

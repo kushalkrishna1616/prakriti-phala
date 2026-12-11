@@ -225,6 +225,29 @@ export const adminOrderUpdateSchema = z
   })
   .strict();
 
+const optionalPolicyText = z
+  .string()
+  .trim()
+  .max(6000)
+  .nullable()
+  .optional()
+  .transform((v) => (v && v.length > 0 ? v : null));
+
+export const adminPolicyPagesSchema = z
+  .object({
+    aboutEn: optionalPolicyText,
+    aboutTe: optionalPolicyText,
+    shippingEn: optionalPolicyText,
+    shippingTe: optionalPolicyText,
+    returnsEn: optionalPolicyText,
+    returnsTe: optionalPolicyText,
+    privacyEn: optionalPolicyText,
+    privacyTe: optionalPolicyText,
+    termsEn: optionalPolicyText,
+    termsTe: optionalPolicyText,
+  })
+  .strict();
+
 export const adminSettingsSchema = z
   .object({
     announcementEnabled: z.boolean(),
@@ -239,6 +262,7 @@ export const adminSettingsSchema = z
     registeredAddress: optionalTrimmedString,
     supportEmail: optionalTrimmedString,
     whatsappUrl: optionalTrimmedString,
+    policies: adminPolicyPagesSchema.optional(),
     whatsappOrdering: whatsappSettingsSchema.optional(),
   })
   .strict();

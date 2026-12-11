@@ -5,6 +5,11 @@ import type { NextRequest } from "next/server";
  * alongside SameSite=Lax HttpOnly session cookies.
  */
 export function verifySameOrigin(request: NextRequest): boolean {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite === "cross-site") {
+    return false;
+  }
+
   const origin = request.headers.get("origin");
   if (!origin) return true; // Non-browser / same-origin form post fallback
 

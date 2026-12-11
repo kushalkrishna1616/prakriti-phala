@@ -5,6 +5,7 @@ import { shouldIncludeDrafts } from "@/lib/catalog/mongo-repository";
 import { getValidatedUserWishlist } from "@/lib/catalog/wishlist-service";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { verifySameOrigin } from "@/lib/security/csrf";
+import { checkRateLimit } from "@/lib/security/ratelimit";
 import { wishlistMergeSchema } from "@/lib/validation/auth";
 import { ProductModel, WishlistModel } from "@/models/index";
 
@@ -15,6 +16,11 @@ export async function POST(request: NextRequest) {
 
   const authResult = await requireAuth();
   if (authResult.errorResponse) return authResult.errorResponse;
+
+  const limit = await checkRateLimit(`rl:wishlist:${authResult.user.id}`, 60, 60);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
+  }
 
   try {
     const body: unknown = await request.json();

@@ -135,6 +135,12 @@ function mapProductDoc(doc: any, variants: ProductVariantRecord[]): ProductRecor
     featured: Boolean(doc.featured),
     featuredPour: Boolean(doc.featuredPour),
     sortOrder: Number(doc.sortOrder ?? 0),
+    seo: doc.seo
+      ? {
+          title: doc.seo.title ?? null,
+          description: doc.seo.description ?? null,
+        }
+      : null,
   };
 }
 

@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { Link } from "@/lib/i18n/navigation";
 import type { CategoryRecord, ProductRecord } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
@@ -61,8 +62,8 @@ export function CategoryShowcase({
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 relative z-10">
-                    <Badge variant={isPodulu ? "placeholderDark" : "placeholder"}>
-                      {cat.image ? cat.name.en : t("imagePlaceholder")}
+                    <Badge variant={isPodulu ? "placeholderDark" : "forest"}>
+                      {cat.image ? cat.name.en : t("eyebrow")}
                     </Badge>
                     <span
                       className={cn(
@@ -78,10 +79,12 @@ export function CategoryShowcase({
                   <div className="my-auto flex items-center justify-center py-4 transition-transform duration-300 group-hover:scale-[1.03]">
                     {cat.image ? (
                       <div className="relative h-48 w-full overflow-hidden rounded-[10px] border border-gold-500/30">
-                        <img
+                        <OptimizedImage
                           src={cat.image}
                           alt={cat.name.en}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="(max-width: 768px) 92vw, 45vw"
+                          className="object-cover"
                         />
                       </div>
                     ) : isPodulu ? (
