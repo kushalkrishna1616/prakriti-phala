@@ -4,7 +4,6 @@ import * as React from "react";
 import { MessageSquareQuote } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 /**
  * Spec Section 3.9: Honest launch empty state — no invented customer reviews.
@@ -48,9 +47,9 @@ export function ReviewsEmptySection() {
             </div>
           </div>
 
-          <Button variant="secondary" disabled className="shrink-0">
+          <span className="shrink-0 rounded-full border border-ivory-300 bg-ivory-200 px-4 py-2 text-xs font-medium text-brown-700">
             {t("emptyAction")}
-          </Button>
+          </span>
         </div>
       </div>
     </section>

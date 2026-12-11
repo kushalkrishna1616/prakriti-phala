@@ -67,18 +67,47 @@ node --env-file=.env.local scripts/import-pincodes.ts path/to/pincode.csv
 
 ---
 
-## 4. Business Information Requiring Owner Approval Before Launch
+## 4. Business Information Owner Approval Checklist (Before Launch)
 
-Do **not** fabricate or guess any of these fields prior to public launch. Update them via **Admin Dashboard → Store Settings** and **Admin Dashboard → Products**:
+Do **not** fabricate or guess any of these fields prior to public launch. Review and approve each item via **Admin Dashboard → Store Settings**, **Admin Dashboard → Products**, and **Admin Dashboard → Store Settings → Policy Pages**:
 
-1. **Legal & Statutory Business Details**: Registered physical business address, GSTIN (if registered), FSSAI licence number (when held), and support email.
-2. **Store Policy Copy**: Final legal review & approval for About Us, Shipping SLA timelines / flat-rate rules, Return & Refund Policy, Privacy Policy, and Terms & Conditions (English & Telugu).
-3. **Product & Compliance Fields**: Verified ingredient lists, allergen declarations, storage guidance, shelf-life durations, and real product photography for all varieties before publishing.
-4. **WhatsApp Business Configuration**: Live customer support/order business WhatsApp number, official greetings, and closing templates.
+- [ ] **Business Name**: Legal entity & trading name (`Prakriti Phala / ప్రకృతి ఫల`) confirmed.
+- [ ] **Business Contact Email**: Active monitored support inbox saved in Store Settings.
+- [ ] **Business WhatsApp Number**: Verified WhatsApp number with country code (`91...`), greeting, and closing copy saved and enabled in Store Settings.
+- [ ] **Business Address**: Registered physical / kitchen / dispatch address saved in Store Settings.
+- [ ] **Product Photographs**: Real photography uploaded to Cloudinary for every published item (`Pouch Front`, `Bowl / Loose`, `Label Back` as applicable).
+- [ ] **Actual Product Prices**: Confirmed INR prices per weight variant (`100g`, `250g`, custom) entered in MongoDB.
+- [ ] **Available Weights**: Verified pack weights (`grams`, labels, SKUs, active flags) confirmed for each product.
+- [ ] **Stock Quantities**: Accurate opening inventory packet counts and low-stock thresholds saved.
+- [ ] **Verified Ingredients & Intended Uses**: Confirmed pack ingredients, allergen declarations, storage notes, shelf life, and culinary intended uses reviewed (`Compliance & Details Verified` checked).
+- [ ] **Food Safety & Business Registrations**: Applicable FSSAI licence number (when held) and GSTIN (if registered) verified and entered without guesswork.
+- [ ] **Shipping Policy**: Dispatch SLA, Karnataka / Tamil Nadu / Andhra Pradesh coverage rules, and WhatsApp delivery fee confirmation terms approved (EN & TE).
+- [ ] **Return & Refund Policy**: Eligibility, damaged-pack claim window, and resolution workflow approved (EN & TE).
+- [ ] **Privacy Policy**: Data collection scope (orders, WhatsApp click-to-chat, accounts, cookies) legally approved (EN & TE).
+- [ ] **Terms & Conditions**: Order confirmation, stock availability, and WhatsApp pricing confirmation terms approved (EN & TE).
 
 ---
 
-## 5. Pre-Deployment & Post-Deployment Verification Steps
+## 5. Recommended Hosting Plan & Estimated Costs
+
+| Service | Initial Launch Option | Production Scaling Option | Estimated Cost (USD / mo) |
+| --- | --- | --- | --- |
+| **App Hosting (Vercel)** | Hobby *(non-commercial testing only)* | **Vercel Pro** *(commercial e-commerce, SSL, Edge CDN, Analytics)* | `$0` test / `$20 / mo` commercial |
+| **Database (MongoDB Atlas)** | M0 Free *(512 MB, no automated PITR backups)* | **Atlas M10 Dedicated** *(automated daily backups + PITR + VPC)* | `$0` test / `~$57 / mo` production |
+| **Product Media (Cloudinary)** | Free *(25 monthly credits, 25 GB bandwidth)* | **Cloudinary Plus** *(when storage/bandwidth scales)* | `$0` initial / `$89 / mo` if exceeded |
+| **Rate Limiting (Upstash Redis)** | Free Tier *(10,000 commands/day)* | Pay-as-you-go | `$0` initial |
+| **Google OAuth & Auth.js** | Google Cloud OAuth 2.0 | Same | `$0` |
+| **Custom Domain** | `.in` / `.com` domain registration | Same | `~$10–$15 / year` |
+
+### Vercel Deployment Checklist (When Approved to Launch)
+1. Connect GitHub repository `kushalkrishna1616/prakriti-phala` (branch `main`, Framework Preset: **Next.js**, Node.js `22.x`).
+2. Add all required **Production Environment Variables** from Section 1 (`MONGODB_URI`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `ADMIN_EMAILS`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `CLOUDINARY_*`, optional `EMAIL_SERVER_*` / `UPSTASH_REDIS_*`).
+3. Verify MongoDB Atlas connection pooling (`maxPoolSize: 10`, `minPoolSize: 0` configured in `src/lib/db/mongoose.ts`) and Atlas Network Access allowlist.
+4. Update Google Cloud OAuth Consent Screen to **In Production** and add `https://<your-domain>/api/auth/callback/google` before enabling customer Google sign-in on production.
+
+---
+
+## 6. Pre-Deployment & Post-Deployment Verification Steps
 
 ### Before Deploying
 1. Run `npm audit --omit=dev` (verify 0 high/critical vulnerabilities).

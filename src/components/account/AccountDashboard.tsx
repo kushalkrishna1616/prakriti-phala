@@ -284,7 +284,7 @@ export function AccountDashboard({
       if (!res.ok) {
         setVerifyMsg(
           data.error ??
-            "Transactional email is not configured in .env.local yet."
+            "Verification email delivery is temporarily unavailable."
         );
         return;
       }

@@ -77,8 +77,7 @@ export function ForgotPasswordForm({
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 stroke-[1.75] text-gold-ink" />
           <span>
-            SMTP transactional email is not configured in <code>.env.local</code> yet. Add{" "}
-            <code>EMAIL_SERVER_*</code> credentials to enable live password reset links.
+            Automatic password reset emails are temporarily unavailable. Please message our team via WhatsApp if you need account recovery help.
           </span>
         </div>
       )}

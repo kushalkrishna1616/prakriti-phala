@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
         emailConfigured: false,
         sent: false,
         error:
-          "Transactional email is not configured yet. Configure SMTP settings in .env.local to send verification emails.",
+          "Email verification delivery is temporarily unavailable right now.",
       },
       { status: 503 }
     );

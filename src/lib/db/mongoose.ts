@@ -60,6 +60,7 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
       mongoose.connect(uri, {
         bufferCommands: false,
         maxPoolSize: 10,
+        minPoolSize: 0,
         serverSelectionTimeoutMS: 8000,
       });
 

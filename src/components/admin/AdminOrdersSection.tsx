@@ -122,6 +122,12 @@ export function AdminOrdersSection({
   const [editNotes, setEditNotes] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [modalError, setModalError] = React.useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = React.useState<{
+    status?: string;
+    title: string;
+    description: string;
+    confirmLabel: string;
+  } | null>(null);
 
   const fetchOrdersQuery = React.useCallback(async () => {
     const params = new URLSearchParams();
@@ -175,6 +181,42 @@ export function AdminOrdersSection({
     setEditPaymentRef(order.payment.reference ?? "");
     setEditNotes(order.internalNotes ?? "");
     setModalError(null);
+    setConfirmAction(null);
+  }
+
+  function requestOrderAction(targetStatus?: string) {
+    if (!selectedOrder) return;
+    const resolvedStatus = targetStatus ?? editStatus;
+    const isConfirming =
+      resolvedStatus === "confirmed" && !selectedOrder.stockDeducted;
+    const isCancelling =
+      resolvedStatus === "cancelled" && selectedOrder.status !== "cancelled";
+
+    if (isConfirming) {
+      setConfirmAction({
+        status: resolvedStatus,
+        title: `Confirm order ${selectedOrder.number}?`,
+        description:
+          "Confirming will atomically deduct ordered quantities from live MongoDB product stock.",
+        confirmLabel: "Yes, Confirm & Deduct Stock",
+      });
+      return;
+    }
+
+    if (isCancelling) {
+      setConfirmAction({
+        status: resolvedStatus,
+        title: `Cancel order ${selectedOrder.number}?`,
+        description:
+          selectedOrder.stockDeducted && !selectedOrder.stockRestored
+            ? "Cancelling this confirmed order will automatically restore reserved quantities back into live inventory."
+            : "This order will be marked Cancelled.",
+        confirmLabel: "Yes, Cancel Order",
+      });
+      return;
+    }
+
+    void submitOrderPatch(targetStatus);
   }
 
   async function submitOrderPatch(overrideStatus?: string) {
@@ -509,7 +551,7 @@ export function AdminOrdersSection({
                   variant="forest"
                   size="sm"
                   disabled={saving}
-                  onClick={() => void submitOrderPatch("confirmed")}
+                  onClick={() => requestOrderAction("confirmed")}
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>Confirm Order & Deduct Stock</span>
@@ -523,7 +565,7 @@ export function AdminOrdersSection({
                     variant="secondary"
                     size="sm"
                     disabled={saving}
-                    onClick={() => void submitOrderPatch("cancelled")}
+                    onClick={() => requestOrderAction("cancelled")}
                     className="border-spice-600 text-spice-700 hover:bg-spice-600 hover:text-ivory-100"
                   >
                     <span>
@@ -534,6 +576,45 @@ export function AdminOrdersSection({
                   </Button>
                 )}
             </div>
+
+            {confirmAction && (
+              <div
+                role="alertdialog"
+                aria-modal="false"
+                className="rounded-[12px] border border-spice-600/40 bg-spice-600/10 p-4 space-y-2.5"
+              >
+                <p className="text-sm font-semibold text-brown-900">
+                  {confirmAction.title}
+                </p>
+                <p className="text-xs text-brown-700">
+                  {confirmAction.description}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    disabled={saving}
+                    onClick={() => {
+                      const nextStatus = confirmAction.status;
+                      setConfirmAction(null);
+                      void submitOrderPatch(nextStatus);
+                    }}
+                  >
+                    {saving ? "Updating..." : confirmAction.confirmLabel}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={saving}
+                    onClick={() => setConfirmAction(null)}
+                  >
+                    Go Back
+                  </Button>
+                </div>
+              </div>
+            )}
 
             {/* Full Management Form */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -666,7 +747,7 @@ export function AdminOrdersSection({
                 variant="primary"
                 size="sm"
                 disabled={saving}
-                onClick={() => void submitOrderPatch()}
+                onClick={() => requestOrderAction()}
               >
                 {saving ? "Saving..." : "Save Order Updates"}
               </Button>

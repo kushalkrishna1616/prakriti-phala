@@ -759,7 +759,7 @@ export function AdminDashboardShell({
                     <strong>
                       {overview.config.cloudinaryConfigured
                         ? "Configured & Active"
-                        : "Pending .env.local credentials"}
+                        : "Pending Cloudinary credentials"}
                     </strong>
                   </li>
                   <li>
@@ -915,7 +915,7 @@ export function AdminDashboardShell({
                           {formatInrRange(prod.variants)}
                         </td>
                         <td className="px-4 py-3">
-                          {stockTotal === null ? "Placeholder" : stockTotal}
+                          {stockTotal === null ? "Unset" : stockTotal}
                         </td>
                         <td className="px-4 py-3">
                           <Badge
@@ -1567,7 +1567,7 @@ export function AdminDashboardShell({
                 Store Settings
               </h1>
               <p className="text-sm text-brown-700">
-                Configure storefront announcement banner and legal/shipping placeholders cleanly.
+                Configure storefront announcement banner, WhatsApp ordering, business information, and policy pages.
               </p>
             </div>
 

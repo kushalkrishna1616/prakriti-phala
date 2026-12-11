@@ -96,7 +96,7 @@
     "wishlistAdd": "Add {name} to wishlist",
     "wishlistRemove": "Remove {name} from wishlist",
     "photoPending": "Product Photo Coming Soon",
-    "draftNote": "Draft preview"
+    "draftNote": "Select your preferred weight and order directly via WhatsApp."
   },
   "shopPage": {
     "draftBanner": "Fresh Traditional Pantry",
@@ -344,7 +344,7 @@
     "forgotLink": "Forgot password?",
     "orDivider": "or",
     "googleBtn": "Continue with Google",
-    "googleUnconfigured": "Google OAuth sign-in is not configured in .env.local yet.",
+    "googleUnconfigured": "Google sign-in is currently unavailable. Please sign in with your email and password.",
     "noAccount": "New to Prakriti Phala?",
     "registerLink": "Create an account",
     "hasAccount": "Already have an account?",
@@ -352,7 +352,7 @@
     "backToLogin": "Back to sign in",
     "passwordsMismatch": "Passwords do not match.",
     "registerSuccessEmailSent": "Account created! Check your inbox for the verification link, then sign in below.",
-    "registerSuccessNoSmtp": "Account created! Email verification could not be sent yet because SMTP is not configured in .env.local. You can sign in now with your email and password.",
+    "registerSuccessNoSmtp": "Account created! You can now sign in with your email and password.",
     "forgotSuccess": "If an account exists for that email, a password reset link has been sent.",
     "resetSuccess": "Your password has been updated. You can now sign in with your new password.",
     "verifyLoading": "Verifying your email address…",

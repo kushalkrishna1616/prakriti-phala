@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
           emailConfigured: false,
           sent: false,
           error:
-            "Transactional email is not configured yet. Configure SMTP settings in .env.local to enable password reset emails.",
+            "Password reset emails are temporarily unavailable. Please contact our team via WhatsApp for account assistance.",
         },
         { status: 503 }
       );

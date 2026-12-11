@@ -208,6 +208,23 @@ export function ProductEditorPanel({
     );
   }
 
+  function addVariantPreset(label: string, grams: string) {
+    setVariants((prev) => [
+      ...prev,
+      {
+        label,
+        grams,
+        sku: "",
+        priceInr: "",
+        stock: "0",
+        lowStockAt: "5",
+        isDefault: false,
+        active: true,
+        isDemoVariant: false,
+      },
+    ]);
+  }
+
   function addVariantRow() {
     setVariants((prev) => [...prev, emptyVariant(prev.length)]);
   }
@@ -268,6 +285,34 @@ export function ProductEditorPanel({
         "Every variant must have Weight label, Grams (>=1), SKU, non-negative Selling Price in INR, and Stock (>=0)."
       );
       return;
+    }
+
+    const skuSet = new Set<string>();
+    for (const v of parsedVariants) {
+      if (skuSet.has(v.sku)) {
+        setError(`Duplicate variant SKU "${v.sku}" detected. Each pack weight must have a unique SKU.`);
+        return;
+      }
+      skuSet.add(v.sku);
+    }
+
+    if (status === "published") {
+      const missing: string[] = [];
+      if (!media.some((m) => Boolean(m.url))) missing.push("at least 1 uploaded product photo");
+      if (!descriptionEn.trim()) missing.push("English product description");
+      if (!ingredientsEn.trim()) missing.push("verified ingredients list");
+      if (!intendedUse.trim()) missing.push("intended culinary use");
+      if (!storageEn.trim()) missing.push("storage instructions");
+      if (!shelfLifeEn.trim()) missing.push("shelf life duration");
+      if (!complianceReviewed) missing.push("Compliance & Details Verified checkbox");
+
+      if (missing.length > 0) {
+        setShowAdditional(true);
+        setError(
+          `Before publishing live to customers, please complete: ${missing.join(", ")}. Or keep Status as Draft to save your work in progress.`
+        );
+        return;
+      }
     }
 
     setSaving(true);
@@ -455,10 +500,30 @@ export function ProductEditorPanel({
               Add custom pack sizes (e.g. 100g, 250g, 500g, 1kg) with individual selling prices and packet stock.
             </p>
           </div>
-          <Button type="button" variant="secondary" size="sm" onClick={addVariantRow}>
-            <Plus className="h-4 w-4" />
-            <span>Add Variant</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => addVariantPreset("100g", "100")}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>100g</span>
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => addVariantPreset("250g", "250")}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>250g</span>
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={addVariantRow}>
+              <Plus className="h-4 w-4" />
+              <span>Custom Weight</span>
+            </Button>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -570,7 +635,7 @@ export function ProductEditorPanel({
                       }
                       className="accent-gold-ink"
                     />
-                    <span>Dev demo variant</span>
+                    <span>Internal test pack (hidden from store)</span>
                   </label>
                 </div>
 
@@ -774,7 +839,7 @@ export function ProductEditorPanel({
               }
               className="h-10 rounded-[8px] border border-ivory-300 bg-ivory-100 px-3 text-sm font-medium text-brown-900"
             >
-              <option value="draft">Draft (Local Dev Preview Only)</option>
+              <option value="draft">Draft (Hidden from Public Storefront)</option>
               <option value="published">Published (Live on Storefront)</option>
               <option value="archived">Archived (Hidden; Order History Intact)</option>
             </select>
