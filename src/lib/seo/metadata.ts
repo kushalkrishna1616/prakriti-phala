@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 
 export function getSiteBaseUrl(): string {
-  const raw =
+  const explicit =
     process.env.SITE_URL?.trim() ||
     process.env.AUTH_URL?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (!raw) return "http://localhost:3000";
-  return raw.replace(/\/+$/, "");
+  if (explicit) {
+    return explicit.replace(/\/+$/, "");
+  }
+
+  const vercelHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
+  if (vercelHost) {
+    const cleanHost = vercelHost.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    return `https://${cleanHost}`;
+  }
+
+  return "http://localhost:3000";
 }
 
 export function normalizePathname(pathname: string): string {

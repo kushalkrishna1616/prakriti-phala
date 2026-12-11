@@ -48,6 +48,14 @@ describe("Phase 9 Security Guards", () => {
       "sec-fetch-site": "same-origin",
     });
     assert.equal(verifySameOrigin(validOrigin), true);
+
+    const forwardedVercelOrigin = fakeRequest({
+      host: "internal-pod.vercel.internal",
+      "x-forwarded-host": "prakriti-phala.vercel.app",
+      origin: "https://prakriti-phala.vercel.app",
+      "sec-fetch-site": "same-origin",
+    });
+    assert.equal(verifySameOrigin(forwardedVercelOrigin), true);
   });
 });
 

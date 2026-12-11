@@ -13,17 +13,36 @@ export function verifySameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return true; // Non-browser / same-origin form post fallback
 
-  const host = request.headers.get("host");
+  const host =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host");
   if (!host) return false;
 
   try {
     const originUrl = new URL(origin);
-    if (originUrl.host === host) return true;
-
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    if (appUrl) {
-      return originUrl.origin === new URL(appUrl).origin;
+    if (originUrl.host === host || originUrl.host === request.headers.get("host")) {
+      return true;
     }
+
+    for (const candidate of [
+      process.env.SITE_URL?.trim(),
+      process.env.AUTH_URL?.trim(),
+      process.env.NEXT_PUBLIC_APP_URL?.trim(),
+    ]) {
+      if (candidate && originUrl.origin === new URL(candidate).origin) {
+        return true;
+      }
+    }
+
+    for (const vercelHost of [
+      process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim(),
+      process.env.VERCEL_URL?.trim(),
+    ]) {
+      if (vercelHost && originUrl.host === vercelHost) {
+        return true;
+      }
+    }
+
     return false;
   } catch {
     return false;
