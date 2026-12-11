@@ -8,6 +8,7 @@ import { TornPaperEdge } from "@/components/brand/Ornaments";
 import { useStorePreview } from "@/components/providers/StorePreviewProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -49,128 +50,28 @@ export function HeroSection() {
             className="order-1 lg:order-2 lg:col-span-6"
           >
             <div className="relative mx-auto aspect-[4/3] sm:aspect-[5/4] lg:aspect-[4/4] max-w-[560px] rounded-[14px] border border-gold-500/40 bg-forest-800/85 p-5 sm:p-7 flex flex-col justify-between overflow-hidden">
-              <div className="flex items-center justify-between gap-2">
+              <OptimizedImage
+                src="/images/hero-editorial.jpg"
+                alt={t("stillLifeTitle")}
+                fill
+                priority
+                sizes="(max-width: 1024px) 92vw, 560px"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-800/92 via-forest-800/20 to-forest-800/45"
+              />
+
+              <div className="relative z-10 flex items-center justify-between gap-2">
                 <Badge variant="placeholderDark">{t("stillLifeBadge")}</Badge>
               </div>
 
-              {/* Architectural Still-Life SVG Composition (Bowl + Jar + Leaves + Spoon) */}
-              <div className="my-auto flex items-center justify-center py-4">
-                <svg
-                  viewBox="0 0 420 260"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-full max-w-[360px] h-auto"
-                  aria-hidden="true"
-                >
-                  {/* Warm ivory linen cloth drape */}
-                  <rect
-                    x="32"
-                    y="164"
-                    width="356"
-                    height="72"
-                    rx="12"
-                    fill="#EDE6D3"
-                    fillOpacity="0.12"
-                    stroke="#B88A44"
-                    strokeOpacity="0.35"
-                    strokeDasharray="3 4"
-                  />
-                  {/* Soft contact shadows */}
-                  <ellipse cx="148" cy="196" rx="68" ry="12" fill="#1D2E20" fillOpacity="0.65" />
-                  <ellipse cx="282" cy="198" rx="44" ry="10" fill="#1D2E20" fillOpacity="0.65" />
-
-                  {/* Frosted glass & brass lidded jar (right) */}
-                  <rect
-                    x="244"
-                    y="66"
-                    width="76"
-                    height="126"
-                    rx="14"
-                    fill="#F7F2E5"
-                    fillOpacity="0.14"
-                    stroke="#F7F2E5"
-                    strokeOpacity="0.7"
-                    strokeWidth="1.6"
-                  />
-                  <rect
-                    x="252"
-                    y="52"
-                    width="60"
-                    height="14"
-                    rx="5"
-                    fill="#B88A44"
-                    fillOpacity="0.88"
-                  />
-                  <rect
-                    x="258"
-                    y="108"
-                    width="48"
-                    height="46"
-                    rx="6"
-                    fill="#F7F2E5"
-                    fillOpacity="0.92"
-                  />
-                  <line x1="268" y1="124" x2="296" y2="124" stroke="#345237" strokeWidth="1.5" />
-                  <line x1="272" y1="134" x2="292" y2="134" stroke="#7A5726" strokeWidth="1.2" />
-
-                  {/* Handmade stoneware bowl (left) */}
-                  <path
-                    d="M84 142C84 176 112 194 148 194C184 194 212 176 212 142H84Z"
-                    fill="#39291F"
-                    stroke="#B88A44"
-                    strokeWidth="1.6"
-                  />
-                  <ellipse
-                    cx="148"
-                    cy="142"
-                    rx="64"
-                    ry="13"
-                    fill="#5A4637"
-                    stroke="#B88A44"
-                    strokeWidth="1.4"
-                  />
-
-                  {/* Small brass spoon */}
-                  <path
-                    d="M178 134L226 98"
-                    stroke="#B88A44"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  <ellipse
-                    cx="175"
-                    cy="136"
-                    rx="9"
-                    ry="5"
-                    transform="rotate(-32 175 136)"
-                    fill="#B88A44"
-                  />
-
-                  {/* Scattered botanical leaves */}
-                  <path
-                    d="M52 176C64 162 84 162 92 176C80 186 64 186 52 176Z"
-                    fill="#DCE4D8"
-                    fillOpacity="0.22"
-                    stroke="#DCE4D8"
-                    strokeOpacity="0.7"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M326 174C338 162 356 164 364 176C352 186 336 184 326 174Z"
-                    fill="#DCE4D8"
-                    fillOpacity="0.22"
-                    stroke="#DCE4D8"
-                    strokeOpacity="0.7"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-              </div>
-
-              <div className="border-t border-gold-500/30 pt-3">
+              <div className="relative z-10 border-t border-gold-500/35 pt-3">
                 <p className="font-display text-sm font-medium text-ivory-100">
                   {t("stillLifeTitle")}
                 </p>
-                <p className="mt-0.5 text-xs text-ivory-200/80 leading-relaxed">
+                <p className="mt-0.5 text-xs text-ivory-200/85 leading-relaxed">
                   {t("stillLifeNote")}
                 </p>
               </div>

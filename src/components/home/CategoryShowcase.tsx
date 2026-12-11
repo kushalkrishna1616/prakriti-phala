@@ -48,19 +48,47 @@ export function CategoryShowcase({
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
           {categories.map((cat) => {
             const isPodulu = cat.slug === "podulu";
+            const resolvedImage =
+              cat.image ||
+              (isPodulu
+                ? "/images/category-podulu.jpg"
+                : cat.slug === "palukulu"
+                  ? "/images/category-palukulu.jpg"
+                  : null);
             return (
               <Link
                 key={cat.id}
                 href={`/shop/${cat.slug}`}
                 className="group relative flex flex-col overflow-hidden rounded-[14px] border border-ivory-300 bg-ivory-200 transition-all duration-300 hover:border-gold-500 hover:shadow-lift"
               >
-                {/* 4:5 Editorial Still-Life Placeholder */}
+                {/* 4:5 Editorial Still-Life Showcase */}
                 <div
                   className={cn(
                     "relative aspect-[4/3] sm:aspect-[4/4] lg:aspect-[5/4] w-full overflow-hidden p-6 sm:p-8 flex flex-col justify-between",
                     isPodulu ? "bg-forest-800 text-ivory-100" : "bg-ivory-200 text-brown-900"
                   )}
                 >
+                  {resolvedImage && (
+                    <>
+                      <OptimizedImage
+                        src={resolvedImage}
+                        alt={cat.name.en}
+                        fill
+                        sizes="(max-width: 768px) 92vw, 48vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className={cn(
+                          "pointer-events-none absolute inset-0 bg-gradient-to-t",
+                          isPodulu
+                            ? "from-forest-800/95 via-forest-800/30 to-forest-800/50"
+                            : "from-ivory-200/95 via-ivory-200/25 to-ivory-200/45"
+                        )}
+                      />
+                    </>
+                  )}
+
                   <div className="flex items-center justify-between gap-2 relative z-10">
                     <Badge variant={isPodulu ? "placeholderDark" : "forest"}>
                       {cat.image ? cat.name.en : t("eyebrow")}
@@ -68,39 +96,16 @@ export function CategoryShowcase({
                     <span
                       className={cn(
                         "text-xs font-semibold uppercase tracking-[0.12em]",
-                        isPodulu ? "text-ivory-200/80" : "text-brown-700"
+                        isPodulu ? "text-ivory-200/85" : "text-brown-900/80"
                       )}
                     >
                       {t("productCount", { count: cat.productCount })}
                     </span>
                   </div>
 
-                  {/* Uploaded Category Image OR Editorial Line Motif */}
-                  <div className="my-auto flex items-center justify-center py-4 transition-transform duration-300 group-hover:scale-[1.03]">
-                    {cat.image ? (
-                      <div className="relative h-48 w-full overflow-hidden rounded-[10px] border border-gold-500/30">
-                        <OptimizedImage
-                          src={cat.image}
-                          alt={cat.name.en}
-                          fill
-                          sizes="(max-width: 768px) 92vw, 45vw"
-                          className="object-cover"
-                        />
-                      </div>
-                    ) : isPodulu ? (
-                      <svg
-                        viewBox="0 0 220 130"
-                        fill="none"
-                        className="w-52 h-auto"
-                        aria-hidden="true"
-                      >
-                        <circle cx="64" cy="70" r="34" stroke="#B88A44" strokeWidth="1.4" />
-                        <circle cx="64" cy="70" r="24" stroke="#F7F2E5" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="2 3" />
-                        <circle cx="136" cy="54" r="26" stroke="#B88A44" strokeWidth="1.4" />
-                        <circle cx="164" cy="88" r="22" stroke="#F7F2E5" strokeOpacity="0.65" strokeWidth="1.4" />
-                        <path d="M98 98L142 80" stroke="#B88A44" strokeWidth="1.6" strokeLinecap="round" />
-                      </svg>
-                    ) : (
+                  {/* Fallback Line Motif only when a custom category has no image */}
+                  {!resolvedImage && (
+                    <div className="my-auto flex items-center justify-center py-4 transition-transform duration-300 group-hover:scale-[1.03]">
                       <svg
                         viewBox="0 0 220 130"
                         fill="none"
@@ -112,11 +117,11 @@ export function CategoryShowcase({
                         <path d="M74 68C86 52 106 54 114 68C102 78 84 78 74 68Z" stroke="#345237" strokeWidth="1.3" />
                         <path d="M122 64C132 52 146 56 150 68C140 76 128 74 122 64Z" stroke="#7A5726" strokeWidth="1.3" />
                       </svg>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* Telugu-first display label + English beneath + extending gold-hairline arrow */}
-                  <div className="flex items-end justify-between gap-4 border-t border-gold-500/35 pt-4">
+                  <div className="relative z-10 flex items-end justify-between gap-4 border-t border-gold-500/35 pt-4">
                     <div>
                       <p
                         lang="te"

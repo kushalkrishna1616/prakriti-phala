@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { KolamCorner } from "@/components/brand/Ornaments";
 import { Badge } from "@/components/ui/badge";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 
 /**
  * Spec Section 3.8: Two-column editorial block on forest-800.
@@ -20,46 +21,24 @@ export function BrandStorySection() {
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8 xl:px-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left: Tall 4:5 Photography Placeholder */}
+          {/* Left: Tall 4:5 Heritage Kitchen Photography */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/5] w-full rounded-[14px] border border-dashed border-gold-500/60 bg-forest-700/55 p-6 flex flex-col justify-between">
-              <KolamCorner position="top-right" className="absolute right-3 top-3" />
-              <Badge variant="placeholderDark" className="self-start">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] border border-gold-500/45 bg-forest-700/55 p-6 flex flex-col justify-between">
+              <OptimizedImage
+                src="/images/heritage-story.jpg"
+                alt={t("imageLabel")}
+                fill
+                sizes="(max-width: 1024px) 92vw, 520px"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-forest-800/65 via-transparent to-forest-800/35"
+              />
+              <KolamCorner position="top-right" className="absolute right-3 top-3 z-10" />
+              <Badge variant="placeholderDark" className="relative z-10 self-start">
                 {t("imageLabel")}
               </Badge>
-
-              <div className="my-auto flex flex-col items-center justify-center text-center px-4">
-                <svg
-                  width="76"
-                  height="76"
-                  viewBox="0 0 80 80"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="36"
-                    stroke="#B88A44"
-                    strokeWidth="1.2"
-                    strokeDasharray="3 4"
-                  />
-                  <path
-                    d="M22 44C24 55 31 60 40 60C49 60 56 55 58 44H22Z"
-                    stroke="#F7F2E5"
-                    strokeWidth="1.5"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M40 20C34 24 32 32 40 37C48 32 46 24 40 20Z"
-                    stroke="#B88A44"
-                    strokeWidth="1.5"
-                  />
-                </svg>
-                <p className="mt-4 text-sm text-ivory-200/85 max-w-[28ch] leading-relaxed">
-                  {t("imageHint")}
-                </p>
-              </div>
             </div>
           </div>
 
